@@ -427,7 +427,7 @@ export function drawCard(ctx: Ctx, input: CardInput, format: CardFormat, robots?
     }
     if (robots && (body.chart !== 'constellation' || (!!input.constellation && input.constellation.nodes.length <= SMALL_CLUSTER))) {
         const pose = body.poses[variant % body.poses.length]
-        const image = robots.robot(pose, variant === 0 ? null : hexToHue(topGenre.color))
+        const image = robots.robot(pose, variant === 0 ? null : hexToHue(accents[variant]))
         if (image) {
             const ratio = image.width / image.height
             const drawHeight = robotRect.size

@@ -67,7 +67,9 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
     const [paused, setPaused] = useState(false)
     const [actionsOpen, setActionsOpen] = useState(false)
     const [elapsed, setElapsed] = useState(0)
-    const [variants, setVariants] = useState<{ [id: string]: number }>({})
+    const [color, setColor] = useState<number>(() => {
+        try { return parseInt(window.localStorage.getItem('builderRecap.color') || '0', 10) || 0 } catch (storageError) { return 0 }
+    })
     const index = Math.max(0, slides.findIndex((slide) => slide.id === currentId))
     const slide = slides[index]
     const indexRef = useRef(index)
@@ -110,7 +112,7 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
         setAutoplay(next)
         localStorage.setItem(AUTOPLAY_KEY, next ? 'on' : 'off')
     }
-    const variant = variants[slide.id] || 0
+    const variant = color
     const cardInput = slide.card ? buildCardInput(run, slide.card, constellation, variant) : null
     return (
         <Panel className="story">
@@ -121,7 +123,7 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
             </div>
             <div className="slide" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-live="polite">
                 {slide.body}
-                {slide.card && <SlideCard run={run} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => setVariants({ ...variants, [slide.id]: next })} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
+                {slide.card && <SlideCard run={run} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => { setColor(next); try { window.localStorage.setItem('builderRecap.color', String(next)) } catch (storageError) { /* storage can be blocked */ } }} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
             </div>
             <div className="row story-nav">
                 <button className="btn ghost" disabled={index === 0} onClick={() => onCurrent(slides[index - 1].id)}>Back</button>
