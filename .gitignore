@@ -13,3 +13,4 @@ instance-app/src/server/contract/
 wrangler.local.toml
 instance-app/src/fluent/engine/endpoint.generated.now.ts
 instance-app/src/client/contract/
+CLAUDE.md
