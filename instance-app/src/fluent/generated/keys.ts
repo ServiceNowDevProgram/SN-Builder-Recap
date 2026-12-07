@@ -76,6 +76,10 @@ declare global {
                         table: 'sys_module'
                         id: '36e0a4ac21fe4be0b7aa9e49611a25e8'
                     }
+                    'create-sysevent_queue': {
+                        table: 'sys_scope_privilege'
+                        id: 'aeb3d874099e448dab22bc527bd98b0b'
+                    }
                     'event-run-stage': {
                         table: 'sysevent_register'
                         id: '816ecc9619044745860ebc8aa1f69864'

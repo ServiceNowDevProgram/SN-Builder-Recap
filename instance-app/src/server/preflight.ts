@@ -9,6 +9,8 @@ export const TARGET_TABLES = [
     'sysauto_script', 'sys_ui_action', 'sysevent_queue', 'sysevent_register'
 ]
 
+const EVENT_PROVIDER_ID = '44af4464431212108da9a574a9b8f2f5'
+
 const RELEASE_FAMILIES = ['Quebec', 'Rome', 'San Diego', 'Tokyo', 'Utah', 'Vancouver', 'Washington DC', 'Xanadu', 'Yokohama', 'Zurich', 'Australia', 'Brazil']
 
 function privilegesLink(): string {
@@ -60,11 +62,31 @@ function checkOutbound(): { check: PreflightCheck; schemaCheck: PreflightCheck }
     }
 }
 
+// Installing from an update set does not create the app's own queue, so the first preflight creates it.
+// Same settings as the manual steps shown when this fails. Returns false if the platform refuses.
+function createQueue(): boolean {
+    try {
+        const queue = new GlideRecord('sysevent_queue')
+        queue.initialize()
+        queue.setValue('queue', QUEUE_NAME)
+        queue.setValue('processing_order', 'sequential')
+        queue.setValue('automatic_processing', true)
+        queue.setValue('poll_interval', '1970-01-01 00:00:05')
+        queue.setValue('job_config', 'jobs_per_node')
+        queue.setValue('job_config_value', 1)
+        queue.setValue('provider', EVENT_PROVIDER_ID)
+        queue.setValue('description', 'Builder Recap stage runner. One stage at a time, kept apart from the default queue.')
+        return !!queue.insert()
+    } catch (error) {
+        return false
+    }
+}
+
 function checkBackground(): PreflightCheck {
     const queue = new GlideRecord('sysevent_queue')
     queue.addQuery('queue', QUEUE_NAME)
     queue.query()
-    if (!queue.next()) {
+    if (!queue.next() && !createQueue()) {
         return {
             id: 'queue',
             label: 'Background processing',
