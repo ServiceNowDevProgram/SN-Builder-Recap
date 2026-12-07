@@ -1,0 +1,54 @@
+# Builder Recap: decisions log
+
+Every place where the specs left a detail open, or where verification changed the plan. Each entry says what was chosen and why, so they can be reviewed in one place.
+
+## Data source and counting
+
+- **Source is `sys_metadata`, not `sys_update_version`.** A scoped app cannot read the update tables (V5). `sys_metadata` exposes the last updater, creator, timestamps and `sys_class_name`, and it is readable with a privilege record. Credit still comes from the records themselves, never from an update set's creator.
+- **Unit is the record-day.** `sys_metadata` has one row per record, so "saves" cannot be counted. A record-day is one record touched by the user on one day. The headline says "record-days" everywhere, and the README explains it. Deploy inflation (V18) shrinks accordingly.
+- **Rhythm uses activity minutes.** The number of distinct minutes with a touch feeds the hour and weekday buckets, so a burst of 200 saves in one minute weighs the same as one.
+- **Classification uses `sys_class_name`** with the longest-prefix rule from `contract/taxonomy.json`, instead of parsing version names.
+- **Time zones are precomputed.** Scoped apps have no `Intl` and `GlideDateTime.setTZ` is disallowed, so the start request computes the user's UTC offset per day of the year and stores it with the run. The scan then applies offsets by lookup.
+- **Top tracks store only genre and record id.** An early version stored the class name, which for custom classes embeds the scope. The leak test caught it. The record name is resolved from the record id when the state is requested, shown on screen, and never stored or sent.
+- **Scan caps.** One chunk per event, `max_scan_rows` per run, `max_month_query_ms` for the timing probe that switches month chunks to week chunks.
+
+## Stage engine
+
+- **Own queue.** A custom sequential `sysevent_queue` (`x_snc_bldrecap.runner`), a registered event and a Script Action. The Script Action runs as `system`, so every stage reads the user from the run record, never from the session.
+- **Failures are recorded by the engine.** A throwing Script Action is still marked processed (V11), so the engine catches errors, sets `failed` and stamps a purge date.
+- **Queue creation.** The queue record is marked `first install` because its upgrade-time provisioning does not run. `now-sdk install` did not create it on the verification instance, so preflight tells the admin exactly how to create it, and `docs/PDI-TEST.md` checks what an update-set install does.
+- **Preflight ping uses app properties.** The app cannot read `sysevent` tables, so the ping event writes `x_snc_bldrecap.last_ping` and preflight watches that. Status is `pending` until the ping lands, and the UI polls.
+- **Resume.** A failed run resumes at the stage that failed. A cancelled run starts over, because cancelling abandons the chunk in flight.
+
+## Instance app
+
+- **Role `x_snc_bldrecap.user`** gates the UI. Admins pass without it. ACLs let only the owner read or write a run record, plus admin read and delete. The token field is owner-only.
+- **One table.** `x_snc_bldrecap_run`, package private, no web service access.
+- **Purge keeps identity.** The daily purge clears results, payload, stage log and last match, but keeps twin code, token and opt-in so a user can still delete or manage shared data after a purge.
+- **The payload is built once** at the end of the run and stored as the exact string that is reviewed and sent. The visibility toggle edits that string, so what you reviewed is what leaves.
+- **Visibility is `POST /visibility`** on the instance API, and the instance calls the Worker's `PATCH /visibility`. The browser only ever talks to the instance API, so the route verb is an internal choice.
+- **Client contract copy.** The taxonomy is copied by `sync-contract` into `src/server/contract/` and `src/client/contract/`. Both are generated and gitignored. JSON imports fail at runtime in scoped server code, so they are emitted as JS modules.
+- **Endpoint URL** comes from the `BUILDER_RECAP_ENDPOINT` build variable, written into a generated Fluent file. The default is a placeholder, so a source checkout never ships a real URL. A release build sets it.
+- **Release floor is empty** until V19 is checked on a PDI, so the preflight release check passes with a note.
+- **Production check.** `glide.installation.production` is used as an advisory warning, never blocking (V20 partial).
+
+## Worker
+
+- **Pool size includes the caller.** Thresholds are about how many people are in the pool, and the caller is one of them.
+- **Hidden codes return `twinCode: null`** in match and constellation results. Hidden people still count and appear as unlabeled dots.
+- **A bad token consumes no rate budget (401)**, so a stranger cannot lock out an owner.
+- **The year cannot change on update.** A user who wants another year creates a new entry.
+- **POST abuse limiting** is left to a Cloudflare WAF rule, because the Worker must not use IPs.
+- **The production URL is a workers.dev address** under the maintainer's account subdomain. Decide on a custom domain before the public release, and never commit the URL.
+
+## UI and cards
+
+- **Palette values are placeholders**, marked in `src/client/tokens.ts`. Everything else reads from that file.
+- **Genre colors** walk a hue range from acid green through violet to magenta with alternating lightness. A test asserts 4.5:1 contrast on the card background.
+- **Cards are canvas drawings** with no raster assets, so the repo carries no image licensing questions. The same drawing code runs in the browser and in Node tests.
+- **Fonts:** Latin and Latin Extended, regular and bold, bundled as woff2 and loaded by `@font-face`. The PNG exporter waits for them.
+- **Top-track name** is shown on screen only. The card shows the genre and save count.
+- **Share button** downloads the PNG and copies the post text in one click. There is no social integration.
+- **Reopen behavior:** a completed, shared run re-checks the match on open and loads the constellation before showing the story.
+- **Twinsies reveal** plays once, then becomes a badge in the nav.
+- **No tagline.** The UI says "Builder Recap {year}" and nothing else.

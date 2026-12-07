@@ -1,6 +1,8 @@
 # Builder Recap: verification log
 
-Instance: a developer instance, release Australia patch 5. All probes were read-only background scripts via `now-sdk exec` . Probe scripts are not kept in the repo.
+Instance: a ServiceNow developer instance, release Australia patch 5. Probes were read-only background scripts. Probe scripts are not kept in the repo.
+
+**Read V5 first.** V1 to V4 describe the global update tables as measured from a global background script. The scoped app cannot read them (V5), so the shipped analyzer reads `sys_metadata` instead. V1 to V4 stay because they explain why that source was the first choice and what the numbers look like.
 
 Status: **done**, **partial** (answered here, needs a follow-up elsewhere), **open**.
 
@@ -42,29 +44,46 @@ Status: **done**, **partial** (answered here, needs a follow-up elsewhere), **op
 - The background script session timezone was `America/Los_Angeles` (the running user's), so trend buckets would depend on who runs the job anyway.
 - **Decision:** the `scan` stage iterates the user's version rows per month with GlideRecord, reading only `name`, `application` and `sys_created_on`, capped by `x_snc_bldrecap.max_scan_rows` (default 50,000). Rhythm counts activity minutes, not raw saves. It takes the UTC epoch milliseconds and converts them to the user's `time_zone` in script. The busiest developer here has about 15,000 rows a year, well under the cap. Converting timezones in a scoped app is re-checked in the probe app.
 
-## V5, V6: cross-scope read access and RCA (open)
+## V5: read access from the app scope (done, changed the design)
 
-Needs the scoped probe app.
+- **`sys_update_version` and `sys_update_xml` cannot be read from a scoped app**, even with an allowed `CrossScopePrivilege` record. Reads are refused by the platform's cross-scope policy for these tables.
+- **`sys_metadata` can be read** with a privilege record, and it carries the last updater (`sys_updated_by`), the creator (`sys_created_by`), the timestamps and `sys_class_name`.
+- **Decision:** the analyzer reads `sys_metadata` and classifies by `sys_class_name` with the longest-prefix taxonomy. See `docs/DECISIONS.md` ("Data source").
+- **Consequence for counting:** `sys_metadata` holds one row per record, so the unit is the **record-day** (one record touched on one day by one person), not raw saves. Activity minutes (distinct minutes with a touch) feed the rhythm buckets. Both are explained in the README.
+- The app ships 10 read privilege records (`sys_metadata`, `sys_scope`, `sys_update_set`, `sys_script`, `sys_script_include`, `sys_script_client`, `sysauto_script`, `sys_ui_action`, `sysevent_queue`, `sysevent_register`). Of these, `sysevent_queue` and `sysevent_register` stay unreadable from the scope, so preflight does not read them (see V11).
+- `now-sdk` generates only one privilege record from a loop, so they are written out one by one.
+
+## V6: Restricted Caller Access (partial)
+
+- The analyzer needs none: it reads through ordinary cross-scope privilege records, which ship in the package.
+- Whether RCA records can be packaged was not needed, so it was not pursued. If a customer instance enforces RCA for a table, preflight reports the failing table and says what to allow.
 
 ## V7: outbound headers (open)
 
-Needs the dev Worker.
+Not yet run. Procedure: deploy the dev Worker with a temporary handler that returns the incoming header names (names only, no values), call it once with `sn_ws.RESTMessageV2` from the app, record the names here, then redeploy without the handler. The Worker never reads headers other than `Authorization` in its shipped form, so nothing is stored either way. The README states that the instance's HTTP client adds its own standard headers and the Worker ignores them.
 
 ## V8: custom table licensing (done)
 
-Confirmed: tables in the app's scope **do count** toward a customer's custom table entitlement when installed via update set. Keep it to one table where possible; more tables are acceptable when needed, as long as the README, install notes and How it works page state the count upfront. The app is meant for dev instances, not production.
+Confirmed: tables in the app's scope **do count** toward a customer's custom table entitlement when installed via update set. The app has exactly one table, and the README, install notes and How it works page say so upfront. The app is meant for dev instances.
 
-## V9: uninstall steps (open)
+## V9: uninstall steps (pending a fresh PDI)
 
-Needs a fresh PDI.
+Not verified. `docs/PDI-TEST.md` has the checklist. The in-app guide opens with "Delete your shared data first." and the remaining steps are provisional until the checklist is run.
 
-## V10: React UI Page, fonts, PNG export, graph library (open)
+## V10: React UI Page, fonts, PNG export, graph library (done)
 
-Needs the probe app. Known from SDK docs: React 18.2, CSS imported via ESM, no CSS Modules, no `@import`, no CDNs.
+- The pinned SDK builds a React UI Page. `.woff2` files referenced from CSS `@font-face` are bundled as assets, so no base64 fallback is needed.
+- `d3-force` bundles normally. Cards are drawn on a 2D canvas and exported with `canvas.toBlob`; the page waits for the bundled fonts (`document.fonts.load`) before drawing so the PNG never falls back to a system font.
+- Card rendering is tested in Node with `@napi-rs/canvas` (all 9 card types, both formats).
+- Not yet checked in a real browser on the instance: that is on the maintainer's test steps.
 
-## V11: event chaining (open)
+## V11: stage chaining (done)
 
-Needs the probe app.
+- A custom sequential `sysevent_queue`, a registered event and a Script Action work together in a scoped app. Each stage runs in its own transaction and queues the next one.
+- The Script Action runs as `system`, so the run record carries the user and the engine impersonates nothing.
+- A Script Action that throws is still marked processed, so the engine catches errors itself and records `failed` with a purge date.
+- `now-sdk install` did **not** create the `sysevent_queue` row from the package on the verification instance (the queue record sits in the package's `unload` folder). It was created by hand there. Preflight reports a missing queue with the exact fix, and `docs/PDI-TEST.md` checks what an update-set install does.
+- The app cannot read `sysevent` tables, so preflight verifies the queue by firing a `ping` event and watching an app property.
 
 ## V12: taxonomy tables (done for this instance)
 
@@ -80,21 +99,21 @@ Needs the probe app.
   - Noise to ignore: `sys_scope_privilege` (auto-created by runtime access tracking), `mb_dashboard_stats`.
 - Optional plugins differ per instance, so missing tables are normal elsewhere: the classifier works on names and never needs the table to exist.
 
-## V13: decrypting a Password2 field in scope (open)
+## V13: decrypting a Password2 field in scope (done)
 
-Needs the probe app.
+A scoped app can write and decrypt its own Password (2 Way Encrypted) field. The token is stored this way and read only by the owner's ACL.
 
-## V14: font licenses (open)
+## V14: font licenses (done)
 
-Can be done without an instance.
+Unbounded and JetBrains Mono are both SIL Open Font License 1.1, which allows bundling and redistribution. Latin and Latin Extended subsets of regular and bold are bundled in `instance-app/src/client/fonts/`. The README carries the license notice.
 
-## V15: install on a different vendor prefix (open)
+## V15: install on a different vendor prefix (pending a fresh PDI)
 
-Needs a fresh PDI.
+Not verified. `now-sdk pack` produces `builder_recap_1_0_0.zip` (update set content, 142 files). Whether it installs cleanly elsewhere is in `docs/PDI-TEST.md`.
 
 ## V16: Now SDK version (done)
 
-4.14.4 is the latest stable release (npm, 2026-12-04). Pinned.
+4.14.4 is the latest stable release (npm, 2026-12-04). Pinned. Re-check before packaging a release.
 
 ## V17: scope name (partial)
 
@@ -104,19 +123,28 @@ Needs a fresh PDI.
 
 ## V18: SDK-deployed work (done)
 
-- **Yes, credited.** `now-sdk install` creates version rows credited to the developer who installs. One developer's top 2026 classes include `sys_ux_lib_asset` (653), `sys_module` package files (281 + 84 + 73) and `sys_ui_page` (912).
-- **But inflated:** each install re-saves every file of the app, so one deploy can count as hundreds of saves. See the counting decision in the specs.
+- **Yes, credited.** `now-sdk install` writes records that show up as the installing developer's updates. One developer's top 2026 classes include `sys_ux_lib_asset`, `sys_module` package files and `sys_ui_page`.
+- **But inflated:** each install re-saves every file of the app. With record-days as the unit, a deploy counts once per record per day, which keeps the inflation modest. Documented as a known limit.
 
-## V19: oldest supported release (open)
+## V19: oldest supported release (pending a fresh PDI)
 
-Needs a PDI on the oldest release family the developer portal offers.
+Not verified. The `x_snc_bldrecap.min_release_family` property is empty, so preflight passes the release check with a note. Fill it in after `docs/PDI-TEST.md` is run.
 
 ## V20: production flag (partial)
 
 - `glide.installation.production` exists and is `false` on this instance.
-- Open: confirm it reads `true` on a production instance before relying on it alone. Until then, preflight combines it with the instance name hint.
+- Open: confirm it reads `true` on a production instance. Until then preflight shows the production warning when it reads `true` and treats the flag as advisory.
 
 ## Noise found during verification
 
-- A background job saved `mb_dashboard_stats` every 10 minutes **as `admin`**: 8,640 version rows in November. On a PDI, where the developer usually is `admin`, this would land in their recap. `mb_` (MetricBase) goes on the ignore list.
-- `system` created 35,512 of 44,480 November rows (upgrades, plugins). Attribution by user name already excludes them.
+- A background job saved `mb_dashboard_stats` every 10 minutes **as `admin`**: 8,640 version rows in November. On a PDI, where the developer usually is `admin`, this would land in their recap. `mb_` (MetricBase) is on the ignore list, along with `sys_metadata_delete` and runtime-created privilege records.
+- `system` created 35,512 of 44,480 November version rows (upgrades, plugins). Attribution by user name excludes them.
+
+## Pending, summary
+
+| ID | State |
+|----|-------|
+| V7 | open, procedure above |
+| V9, V15, V19 | pending a fresh PDI, see `docs/PDI-TEST.md` |
+| V17 | Store search outstanding |
+| V20 | confirm on a production instance |

@@ -1,0 +1,220 @@
+# Builder Recap
+
+A year in review for ServiceNow builders, in the spirit of the music-streaming recaps. It looks at which records you touched this year, files them into 18 made-up music genres (Business Rule Metal, Flow-fi, UI Builder Techno), and tells you your story as a tap-through set of cards. If you want, it also finds the builder who works most like you.
+
+Pro-code and low-code builders are both first-class. This is for fun and for finding your people. It is not a productivity score, and it will not rank you against anyone.
+
+> Screenshots: add them to `docs/screenshots/` after the first public release build.
+
+## Status
+
+The instance app, the Worker, the contract and the tests are built. Three things are **pending a fresh developer instance** and are not verified: the uninstall steps (V9), an install on a different vendor prefix (V15), and the oldest supported release (V19). The checklist is `docs/PDI-TEST.md`. Until it is run, treat install on anything but the verification setup as untested.
+
+## Two parts
+
+1. **Instance app** (`instance-app/`): a scoped app built with the Now SDK. It analyses your year on the instance, in the background, and shows the result in a React UI Page.
+2. **Worker** (`worker/`): a Cloudflare Worker with D1. It only does anything if you opt in to sharing. It receives proportions and buckets, matches people by working style, and returns match results. It renders nothing.
+
+## Requirements
+
+- **Release:** pending (V19). The preflight check compares your release with `x_snc_bldrecap.min_release_family`, which is empty until the floor has been verified.
+- **Roles:** the app role `x_snc_bldrecap.user`. Admins can use it without the role.
+- **Network:** outbound HTTPS from the instance to the Worker, only needed for sharing and matching. The analysis works without it.
+- **Custom table:** this app adds **exactly 1 custom table** (`x_snc_bldrecap_run`). Tables in an app's scope count toward a customer's custom table entitlement when installed via update set, so check your licensing before installing on an instance where that matters. Install it on a development instance, not production.
+- **Build from source:** Node 20 or later and the Now SDK 4.14.4 (pinned).
+
+## Install
+
+### From the release update set
+
+1. Download `builder_recap_<version>.zip` from the GitHub release.
+2. Import the update set into your developer instance, preview it, commit it.
+3. Open `/x_snc_bldrecap_recap.do`. Preflight runs first and tells you if anything is missing, including the `x_snc_bldrecap.runner` event queue, which some installs may not create (see `docs/PDI-TEST.md`).
+
+### From source
+
+```
+cd instance-app
+npm ci
+npx now-sdk auth --add https://<your-instance>.service-now.com --type basic
+BUILDER_RECAP_ENDPOINT="https://<your-worker>.workers.dev" npm run build
+npx now-sdk install
+```
+
+To change the scope (the default is `x_snc_bldrecap`), edit `now.config.json` and the scope-prefixed names in `src/fluent` and `src/server`, then rebuild. A different vendor prefix is exactly what V15 tests.
+
+### The Worker
+
+```
+cd worker
+npm ci
+npm test
+npm run config:local          # writes a gitignored wrangler.local.toml with your D1 ids
+npm run migrate:dev
+npm run deploy:dev
+```
+
+Add a Cloudflare WAF rate limiting rule on `POST /v1/submissions`. The Worker cannot rate-limit unauthenticated creation by IP, because it must not use IPs.
+
+## How it works
+
+1. You open the page and preflight checks the instance (read access, outbound REST, background processing, release, production flag).
+2. You press start. A run record is created and the **stage engine** takes over: `prepare`, `scan`, `code_habits`, `low_code`, `update_sets`, `assemble`. Each stage is one small bounded job.
+3. The stages are chained through the app's **own event queue** (`x_snc_bldrecap.runner`, sequential): each stage does its work, saves progress, and queues the next. You can close the tab. Progress is persisted and the page polls.
+4. The result is a set of aggregates stored on your run record, plus one JSON payload built from a whitelist.
+
+### Why it is safe for the instance
+
+- **Every query is bounded** to the analysis year and chunked by month. A timing probe switches month chunks to week chunks if a month is slow (`max_month_query_ms`).
+- **Iteration is capped:** `max_scan_rows` for the scan, `max_script_records_scanned` for the code habits.
+- **Aggregates first:** GlideAggregate is used wherever the platform can count for us.
+- **No syslog, ever.** The app never writes to the system log.
+- **Never inside a UI transaction.** The page only starts a run and reads progress.
+- **Own queue.** Stages run on a dedicated queue, apart from the default event queue.
+- A failed stage is recorded and can be resumed. A cancelled run stops at the next stage boundary.
+
+## Methodology
+
+### Data source and attribution
+
+Credit comes from the records themselves: the last updater (`sys_updated_by`) and creator (`sys_created_by`) on `sys_metadata`, classified by `sys_class_name`. It never comes from an update set's creator or committer. A scoped app cannot read `sys_update_version` (V5), which is why `sys_metadata` is the source.
+
+Consequence, stated plainly: this is **what this instance remembers about your year**. Work done on other instances, or records since deleted, is not here.
+
+### Record-days, activity minutes, raw saves
+
+- **Record-day:** one record you touched on one day. This is the headline unit. Ten saves of one business rule on a Tuesday are one record-day.
+- **Activity minutes:** the number of distinct minutes in which you touched something. These drive the hour and weekday rhythm, so a burst of saves counts once per minute.
+- **Raw saves:** not available from `sys_metadata`, so the app does not claim them.
+
+### Genres and places
+
+18 genres ("what you build") and 8 places ("where you build"), defined in `contract/taxonomy.json` and applied with a longest-prefix rule on the class name.
+
+Genres: Business Rule Metal, Script Include Jazz, Client Script Pop, UI Policy Easy Listening, Flow-fi, Catalog Country, Portal Indie, Integration Dubstep, ACL Hardcore, ATF Classical, UI Punk, UI Builder Techno, AI Agent Hyperpop, Decision Prog Rock, Schema Drone, Notification Synthwave, Scheduled Job Ambient, Experimental.
+
+Places: Global Citizen, Custom App Builder, HR Realm, Customer Service District, SecOps Underground, GRC Vault, Platform Tinkerer, Elsewhere.
+
+**Ignored classes** are noise, not work: runtime-created privilege records, deletion markers, MetricBase stats and similar, listed in the taxonomy file. Virtual Agent stays in Experimental.
+
+### Archetypes and eras
+
+Nine archetypes (Night Owl, Early Bird, Weekend Warrior, One-Genre Wonder, Low-Code Maestro, Script Purist, Genre Hopper, Nine-to-Fiver, Steady Builder) are chosen by simple rules over your own stats, with the two stats that earned it shown. Monthly **eras** mark months with enough activity (`min_saves_per_era` record-days) and their top genre. Both are computed on the instance and **never sent**. There are no superlatives and no streaks.
+
+### Matching
+
+Your payload becomes a vector: genre shares (weight 0.5), place shares (0.2), hours (0.15) and weekdays (0.15), each block scaled by the square root of its weight. **Similarity** is cosine similarity, shown as a percentage. Your **closest match** is the nearest neighbour, with no threshold. When two people are each other's closest match **and** they are at least 75% similar **and** the year's pool has at least 50 people, they become **Twinsies!** and are locked permanently. Both numbers are Worker config.
+
+**Crowd comparison** ("top 4% of Business Rule Metal listeners") appears only when the pool has at least 50 people and at least 10 share your top genre. Until you have a match you see a genre tribe count, which works at any pool size.
+
+### Constellations
+
+Every person points at their closest match. The links form clusters, and every cluster contains a mutual pair. The app shows your whole cluster as a graph, capped in size. You can opt out of having your code shown. People who opt out still appear as unlabeled dots in their genre color.
+
+## What it touches on the instance
+
+| Table | Access | Why |
+|-------|--------|-----|
+| `x_snc_bldrecap_run` (the one custom table) | read and write | your run, results, payload, twin code, token |
+| `sys_metadata` | read | records you last updated or created, by class and date |
+| `sys_scope` | read | place families from scope prefixes |
+| `sys_update_set` | read | update set naming stat |
+| `sys_script`, `sys_script_include`, `sys_script_client`, `sysauto_script`, `sys_ui_action` | read | code habits (length, `update()` calls, `gs.log` calls), capped |
+| `sysevent_queue`, `sysevent_register` | none at run time | the app ships its own queue and event; it fires only its own events |
+| `sys_properties` | read | its own `x_snc_bldrecap.*` properties |
+| `sys_user` | read | your time zone |
+
+It also ships a REST API (`/api/x_snc_bldrecap/recap`), a UI page, a Script Action, a daily purge job and a role. The Script Action reads the user from the run record, not from the session.
+
+## What stays local
+
+- The run record holds **aggregates only**: counts, proportions, eras, archetype, the stage log. No record names, update set names or script text. The top track's name is looked up live when you open the app and is never stored.
+- It is purged `results_retention_days` after completion (default 30). The purge keeps your twin code, token and opt-in so you can still manage your shared entry.
+- **Admins can read this table.** On a customer instance, it is a profile of one employee's working habits. The app says so on the landing page.
+- You can delete local results at any time under "Your data".
+
+## What is sent
+
+Only if you press the share button, and only the JSON you were shown. It is collapsed by default and one click away. This is an annotated example:
+
+```json
+{
+  "schemaVersion": 1,                  // payload format
+  "appVersion": "1.0.0",               // app version
+  "year": 2026,                        // analysis year
+  "build": { "br_metal": 0.31, ... },  // share of record-days per genre
+  "place": { "global_citizen": 0.7, "custom_builder": 0.3 },  // share per place
+  "hours": [0.02, 0.01, 0.3, 0.35, 0.22, 0.1],   // six four-hour blocks
+  "weekdays": [0.21, 0.22, 0.2, 0.19, 0.14, 0.02, 0.02],  // Monday first
+  "summary": { "topBuildGenre": "br_metal", "secondBuildGenre": "flow_fi", "topPlace": "global_citizen", "activityBucket": "100-499" },
+  "visibility": { "showCodeInConstellations": true }
+}
+```
+
+Never sent: user names, emails, instance names, scope names, app names, custom table names, record names, sys_ids, update set names, script text, archetypes or eras. The Worker rejects unknown fields (`additionalProperties: false` everywhere). The instance's HTTP client adds its own standard headers; the Worker ignores them (V7 records the exact list once checked).
+
+## What the Worker stores
+
+One table, `submissions`, one row per person per year:
+
+| Column | Holds |
+|--------|-------|
+| `twin_code` | the code the Worker issued |
+| `token_hash` | SHA-256 of your secret token (the token itself lives only on your instance) |
+| `schema_version`, `year` | payload version and year |
+| `build_json` | genre proportions, for crowd comparison |
+| `vector_json` | the weighted vector, for matching |
+| `top_build_genre` | for genre tribes and crowd comparison |
+| `show_code` | your constellation visibility choice |
+| `closest_code`, `closest_similarity`, `closest_changed` | cached closest match |
+| `twinsies_code`, `twinsies_locked_at`, `twinsies_partner_left` | the lock |
+| `created_at`, `updated_at` | timestamps |
+
+A second table, `rate_limit`, holds a twin code, an hour and a count.
+
+**It never stores:** IP addresses, request headers, the raw payload, or anything that identifies you or your instance. Logging and observability are off in `wrangler.toml`.
+
+**A note on honesty.** We don't store anything that identifies you or your instance. But your twin code is a persistent pseudonym. If you post it next to your name, anyone can connect the two, so we don't call the data anonymous.
+
+**Delete your data:** "Your data" has a delete button, which removes your row and clears your code and token on the instance. Keep the token backup: if you uninstall the app before deleting, the token is the only way to do it.
+
+## Known limits
+
+- **"What this instance remembers":** only this instance's metadata. Deleted records and other instances are invisible.
+- **`admin` noise:** on a PDI you are usually `admin`, and background jobs also save as `admin`. A personal user account gives a cleaner result. Preflight warns.
+- **Matching yourself across instances:** running on two instances and sharing both creates two entries. They may match each other.
+- **SDK deploy inflation:** each `now-sdk install` touches every file of the app, which counts as record-days. Using record-days instead of saves keeps this modest, not zero.
+- **Platform differences:** optional plugins differ per instance, so some genres will simply be empty elsewhere.
+
+## Uninstall
+
+Provisional, pending V9 (see `docs/PDI-TEST.md`):
+
+1. **Delete your shared data first**, under "Your data". Uninstalling does not reach the Worker.
+2. Uninstall the app from System Applications.
+3. Delete anything left over: the table `x_snc_bldrecap_run` and the `x_snc_bldrecap.runner` queue.
+
+## Repo layout
+
+```
+contract/       taxonomy, wordlists, payload schema and shared logic, consumed by both halves
+worker/         Cloudflare Worker (TypeScript, D1)
+instance-app/   Now SDK scoped app (Fluent, server scripts, React client)
+docs/           specs, contract, verification log, decisions, PDI checklist
+```
+
+## Tests
+
+```
+cd contract && npm test               # contract (14)
+cd worker && npm test                 # Worker (62)
+cd instance-app && npm test           # analysis (16) and cards (5)
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Keep to the privacy rules in `CLAUDE.md`: nothing identifying leaves the instance, no syslog, bounded queries, no em dashes. Run all test suites before opening a PR.
+
+## License
+
+MIT, see `LICENSE`. Fonts: Unbounded and JetBrains Mono are bundled under the SIL Open Font License 1.1.

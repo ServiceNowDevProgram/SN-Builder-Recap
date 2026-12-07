@@ -14,7 +14,7 @@ export function HowItWorks({ state }: { state: AppState }) {
             </Panel>
             <Panel>
                 <h2>What stays on this instance</h2>
-                <p>One custom table, <code>x_snc_bldrecap_run</code>. This app adds exactly 1 custom table. It stores aggregates only: no record names, update set names or script text, except the name of your top track, which stays on this instance. Admins can read this table, so treat it as a profile of your working habits. It is purged {state.config.retentionDays} days after the run completes.</p>
+                <p>One custom table, <code>x_snc_bldrecap_run</code>. This app adds exactly 1 custom table. It stores aggregates only: no record names, update set names or script text. The name of your top track is looked up live when you open the app, shown on screen and never stored. Admins can read this table, so treat it as a profile of your working habits. It is purged {state.config.retentionDays} days after the run completes.</p>
             </Panel>
             <Panel>
                 <h2>What is sent, only if you share</h2>

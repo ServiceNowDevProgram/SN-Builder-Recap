@@ -117,8 +117,8 @@ export function Progress({ state, onState }: { state: AppState; onState: (next: 
                 {run.status === 'failed' && <p role="alert">This run failed: {run.errorMessage}</p>}
                 <div className="row">
                     {(run.status === 'queued' || run.status === 'running') && <button className="btn danger" onClick={() => void act('cancel')}>Cancel</button>}
-                    {(run.status === 'failed' || run.status === 'cancelled') && <button className="btn" onClick={() => void act('resume')}>Resume</button>}
-                    {(run.status === 'failed' || run.status === 'cancelled') && <button className="btn ghost" onClick={() => void act('start')}>Start over</button>}
+                    {run.status === 'failed' && <button className="btn" onClick={() => void act('resume')}>Resume</button>}
+                    {(run.status === 'failed' || run.status === 'cancelled') && <button className={run.status === 'failed' ? 'btn ghost' : 'btn'} onClick={() => void act('start')}>Start over</button>}
                 </div>
             </Panel>
             {error && <ErrorNote message={error} />}

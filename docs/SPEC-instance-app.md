@@ -1,5 +1,7 @@
 # Builder Recap: instance app spec
 
+> **Changes since this spec was written:** verification changed the data source (`sys_metadata`, record-days instead of saves, V5), the preflight ping and a few other details. `docs/DECISIONS.md` is the authority where it differs from the text below.
+
 ## 1. App basics
 
 - **Created with:** Now SDK pinned to `4.14.4` (latest stable on 2026-12-07, V16), template `typescript.react` (V10). Re-check for a newer stable release before packaging.
@@ -66,7 +68,7 @@ This runs before the first analysis and from a "Run checks again" button. Each c
 | Release | The instance's release family against the supported floor (V19) | "This instance is older than Builder Recap supports" |
 | Running as `admin` | The current user's `user_name` is `admin` | Warning: background jobs also save as `admin`, so a few of their saves can end up in your recap. A personal user account gives a cleaner result. Never blocking |
 
-The target tables are `sys_update_version`, `sys_update_xml`, `sys_update_set`, `sys_metadata` and every class table read in the code habit and flow stages.
+The target tables are `sys_metadata`, `sys_update_set` and every class table read in the code habit and flow stages.
 
 ## 5. Stage engine
 
