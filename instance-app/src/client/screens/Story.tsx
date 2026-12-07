@@ -64,7 +64,6 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
         const stored = localStorage.getItem(AUTOPLAY_KEY)
         return stored === null ? !reducedMotion : stored === 'on'
     })
-    const [paused, setPaused] = useState(false)
     const [actionsOpen, setActionsOpen] = useState(false)
     const [elapsed, setElapsed] = useState(0)
     const [color, setColor] = useState<number>(() => {
@@ -80,7 +79,7 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
         setActionsOpen(false)
     }, [slide.id])
 
-    const running = autoplay && !paused && !actionsOpen && !slide.hold && !document.hidden
+    const running = autoplay && !actionsOpen && !slide.hold && !document.hidden
     useEffect(() => {
         if (!running) return
         const timer = setInterval(() => {
@@ -118,16 +117,16 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
         <Panel className="story">
             <div className="segments" aria-hidden="true">
                 {slides.map((item, position) => (
-                    <span key={item.id}><i style={{ width: position < index ? '100%' : position === index ? `${running || paused ? (elapsed / SLIDE_MS) * 100 : slide.hold || !autoplay ? 100 : 0}%` : '0%' }} /></span>
+                    <span key={item.id}><i style={{ width: position < index ? '100%' : position === index ? `${running ? (elapsed / SLIDE_MS) * 100 : slide.hold || !autoplay ? 100 : 0}%` : '0%' }} /></span>
                 ))}
             </div>
-            <div className="slide" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-live="polite">
+            <div className="slide" aria-live="polite">
                 {slide.body}
                 {slide.card && <SlideCard run={run} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => { setColor(next); try { window.localStorage.setItem('builderRecap.color', String(next)) } catch (storageError) { /* storage can be blocked */ } }} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
             </div>
             <div className="row story-nav">
                 <button className="btn ghost" disabled={index === 0} onClick={() => onCurrent(slides[index - 1].id)}>Back</button>
-                <button className="tab" onClick={toggleAutoplay} aria-pressed={autoplay}>Auto-play {autoplay ? 'on' : 'off'}</button>
+                <button className="tab" onClick={toggleAutoplay} aria-pressed={autoplay} aria-label={autoplay ? 'Pause auto-play' : 'Resume auto-play'} title={autoplay ? 'Pause auto-play' : 'Resume auto-play'}>{autoplay ? '\u275A\u275A' : '\u25B6'}</button>
                 <span className="muted">{index + 1} / {slides.length}</span>
                 <button className="btn" disabled={index === slides.length - 1} onClick={() => onCurrent(slides[index + 1].id)}>Next</button>
             </div>
