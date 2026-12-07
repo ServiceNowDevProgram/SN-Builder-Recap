@@ -47,23 +47,23 @@ The instance app, the Worker, the contract and the tests are built. Three things
 1. **Instance app** (`instance-app/`): a scoped app built with the Now SDK. It analyses your year on the instance, in the background, and shows the result in a React UI Page.
 2. **Worker** (`worker/`): a Cloudflare Worker with D1. It only does anything if you opt in to sharing. It receives proportions and buckets, matches people by working style, and returns match results. It renders nothing.
 
-## Requirements
-
-- **Release:** pending (V19). The preflight check compares your release with `x_snc_bldrecap.min_release_family`, which is empty until the floor has been verified.
-- **Roles:** the app role `x_snc_bldrecap.user`. Admins can use it without the role.
-- **Network:** outbound HTTPS from the instance to the Worker, only needed for sharing and matching. The analysis works without it.
-- **Custom table:** this app adds **exactly 1 custom table** (`x_snc_bldrecap_run`). Tables in an app's scope count toward a customer's custom table entitlement when installed via update set, so check your licensing before installing on an instance where that matters. Install it on a development instance, not production.
-- **Build from source:** Node 20 or later and the Now SDK 4.14.4 (pinned).
-
 ## Install
 
-### From the release update set
+Builder Recap is a scoped app. Install it on a **development instance**, not production.
 
-1. Download `builder_recap_<version>.zip` from the GitHub release.
-2. Import the update set into your developer instance, preview it, commit it.
-3. Open `/x_snc_bldrecap_recap.do`. Preflight runs first and tells you if anything is missing, including the `x_snc_bldrecap.runner` event queue, which some installs may not create (see `docs/PDI-TEST.md`).
+1. Download the update set from the latest GitHub release.
+2. Import it into your instance, preview it, commit it.
+3. Open `/x_snc_bldrecap_recap.do` (or find "Builder Recap" in the application navigator). A short preflight check tells you if anything is missing, then you press start.
 
-### From source
+You need the `x_snc_bldrecap.user` role (admins have it automatically). Matching and sharing are optional and need outbound HTTPS from the instance. The recap itself works without it.
+
+**One custom table.** The app adds exactly one (`x_snc_bldrecap_run`). Tables in an app's scope can count toward a customer's custom table entitlement, so check your licensing if that matters to you.
+
+## Fork it and run your own
+
+The released app talks to the matching service run by the project. If you want your own copy, with your own genres, your own matching pool or a different scope, fork the repo and run both halves yourself. Nothing here is needed to just use the app.
+
+**The instance app** (Node 20 or later, Now SDK 4.14.4):
 
 ```
 cd instance-app
@@ -73,9 +73,9 @@ BUILDER_RECAP_ENDPOINT="https://<your-worker>.workers.dev" npm run build
 npx now-sdk install
 ```
 
-To change the scope (the default is `x_snc_bldrecap`), edit `now.config.json` and the scope-prefixed names in `src/fluent` and `src/server`, then rebuild. A different vendor prefix is exactly what V15 tests.
+To change the scope (the default is `x_snc_bldrecap`), edit `now.config.json` and the scope-prefixed names in `src/fluent` and `src/server`, then rebuild.
 
-### The Worker
+**The Worker** (Cloudflare, with a D1 database). A fork needs its own, because the app's `BUILDER_RECAP_ENDPOINT` is baked in at build time:
 
 ```
 cd worker
