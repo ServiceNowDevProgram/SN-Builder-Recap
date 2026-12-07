@@ -15,7 +15,7 @@ Expected: `instance-app/target/builder_recap_1_0_0.zip`. Note the SDK version pr
 
 ## 1. V15: install on a different vendor prefix
 
-1. On the PDI: System Update Sets, Retrieved Update Sets, import `target/builder_recap_1_0_0.zip` content (the XML under `update/` is what the instance reads; if the import refuses the zip, unzip and import the XML files as one update set).
+1. On the PDI: System Update Sets, Retrieved Update Sets, import `builder_recap_1_0_0.xml` from the release (or run `node scripts/make-update-set.mjs instance-app/target/builder_recap_1_0_0.zip out.xml`).
 2. Preview, resolve any problems, commit.
 3. Expected: scope `x_snc_bldrecap` exists, one table `x_snc_bldrecap_run`, role `x_snc_bldrecap.user`, UI page `x_snc_bldrecap_recap.do`, REST API `recap`, Script Action `Builder Recap: run stage`, daily job, 10 properties.
 4. Record: preview problems, anything skipped, anything the instance renamed.
