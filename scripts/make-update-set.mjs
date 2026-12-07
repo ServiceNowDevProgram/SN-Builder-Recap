@@ -20,8 +20,11 @@ const records = wanted.map((entry) => {
     const name = /<sys_update_name>([^<]+)<\/sys_update_name>/.exec(payload)?.[1] || entry.replace(/^.*\//, '').replace(/\.xml$/, '')
     const scopeId = /<sys_scope display_value="[^"]*">([0-9a-f]{32})</.exec(payload)?.[1]
     const action = /<record_update[\s\S]*?<\w+ action="([A-Z_]+)"/.exec(payload)?.[1] || 'INSERT_OR_UPDATE'
+    // The instance reads the target table from the record_update attribute. The SDK omits it on records that carry attachments.
+    const withTable = /<record_update table="/.test(payload) ? payload : payload.replace('<record_update>', `<record_update table="${table}">`)
+    if (!/<record_update table="[^"]+">/.test(withTable)) throw new Error(`No table for ${entry}`)
     if (!table || !name || !scopeId) throw new Error(`Unrecognised record in ${entry}`)
-    return { table, name, scopeId, action, payload }
+    return { table, name, scopeId, action, payload: withTable }
 })
 const scopeId = records[0].scopeId
 const scopeName = /<sys_scope display_value="([^"]*)"/.exec(records[0].payload)[1]

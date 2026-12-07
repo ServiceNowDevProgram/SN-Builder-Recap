@@ -52,8 +52,11 @@ The instance app, the Worker, the contract and the tests are built. Three things
 Builder Recap is a scoped app. Install it on a **development instance**, not production.
 
 1. Download `builder_recap_1_0_0.xml` from the [latest release](https://github.com/ServiceNowDevProgram/SN-Builder-Recap/releases/latest). It is a normal update set file. No SDK needed.
-2. On your instance go to **System Update Sets > Retrieved Update Sets**, click **Import Update Set from XML**, choose the file and upload it. Open "Builder Recap 1.0.0", click **Preview Update Set**, fix nothing if it says there are no problems, then **Commit Update Set**.
-3. Open `/x_snc_bldrecap_recap.do` (or find "Builder Recap" in the application navigator). A short preflight check tells you if anything is missing, then you press start.
+2. Import it. In the navigator type **Retrieved Update Sets** (under System Update Sets), open it, and click **Import Update Set from XML** (a link at the top of the list). Choose the file, click **Upload**.
+3. You land on the list again. Open **Builder Recap 1.0.0**, which has the state "Loaded". Click **Preview Update Set** and wait for it to finish. It should report no problems. If it lists any, do not commit; open an issue with the text.
+4. Click **Commit Update Set**. Wait for it to finish. It should end with no errors.
+5. Reload the browser tab so the navigator picks up the new menu.
+6. Open `/x_snc_bldrecap_recap.do` (or find "Builder Recap" in the application navigator). A short preflight check tells you if anything is missing, then you press start.
 
 You need the `x_snc_bldrecap.user` role (admins have it automatically). Matching and sharing are optional and need outbound HTTPS from the instance. The recap itself works without it.
 
