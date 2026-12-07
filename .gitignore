@@ -9,5 +9,6 @@ target/
 .remember/
 .now-sdk/
 *.log
-instance-app/src/contract/
+instance-app/src/server/contract/
 wrangler.local.toml
+instance-app/src/fluent/engine/endpoint.generated.now.ts

@@ -1,0 +1,7 @@
+{
+    "scope": "x_snc_bldrecap",
+    "scopeId": "b95955dc83ca43e2aa29056811c62e73",
+    "name": "Builder Recap",
+    "tsconfigPath": "./src/server/tsconfig.json",
+    "packageSourceCodeOnInstance": true
+}
