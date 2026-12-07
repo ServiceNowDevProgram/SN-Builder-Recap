@@ -1,6 +1,6 @@
 // Pre-written post text for each card. Up to three variants, at most two hashtags, no em dashes.
 // Only facts the card already shows go into the text.
-import { genreInfo } from '../genres'
+import { genreInfo, placeLabel } from '../genres'
 import type { CardInput } from './render'
 
 const TAGS = '#ServiceNow #BuilderRecap'
@@ -54,10 +54,48 @@ export function postVariants(input: CardInput): string[] {
                 `My Builder Recap constellation.${code} Find your people. ${TAGS}`,
                 `Builders who work alike end up in the same constellation. Mine is above.${code} #BuilderRecap`
             ]
+        case 'intro':
+        case 'outro':
+            return [
+                `My Builder Recap ${year} is in. A year of building, played back. ${TAGS}`,
+                `Builder Recap ${year}: the platform remembers what I did. #BuilderRecap`
+            ]
+        case 'place':
+            return [
+                `My home turf in ${year}: ${placeLabel(input.assembled.topPlace)}. ${TAGS}`,
+                `Builder Recap ${year} knows where I build. #BuilderRecap`
+            ]
+        case 'rhythm':
+            return [
+                `Builder Recap ${year} has my build rhythm figured out. Not wrong. ${TAGS}`,
+                `Apparently I build on a schedule. Who knew. #BuilderRecap`
+            ]
+        case 'code':
+            return [
+                `Code habits, ${year}: ${input.results && input.results.codeHabits ? input.results.codeHabits.scriptsScanned : 'a lot of'} scripts looked at. ${TAGS}`,
+                `Builder Recap looked at my scripts. I am fine. #BuilderRecap`
+            ]
+        case 'lowcode':
+            return [
+                `Low-code in ${year}: ${input.results && input.results.lowCode ? input.results.lowCode.flowsCreated : 'a few'} flows built. ${TAGS}`,
+                `Flows versus scripts, Builder Recap ${year} edition. #BuilderRecap`
+            ]
+        case 'tests':
+            return [
+                `Builder Recap ${year} on my ATF habits. No comment. ${TAGS}`,
+                `Tests: the year in review. #BuilderRecap`
+            ]
+        case 'sets':
+            return [
+                `Update set naming, ${year}. We do not talk about it. ${TAGS}`,
+                `Builder Recap counted my update sets. Rude. #BuilderRecap`
+            ]
         case 'twinsies':
             return [
                 `Twinsies! Builder Recap says we are each other's closest match.${code} ${TAGS}`,
                 `Mutual closest match locked in.${code} Twinsies! #BuilderRecap`
             ]
+        default:
+            return [`Builder Recap ${year}. ${TAGS}`]
     }
 }

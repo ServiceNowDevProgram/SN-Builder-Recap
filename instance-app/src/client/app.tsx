@@ -3,19 +3,19 @@ import './app.css'
 import { api } from './lib/api'
 import { cssVariables } from './tokens'
 import type { AppState, Constellation } from './types'
-import { ErrorNote } from './components'
+import { ErrorNote, RobotArt } from './components'
 import { Landing, Progress } from './screens/Start'
-import { Story } from './screens/Story'
-import { ConstellationScreen, MatchScreen, Share } from './screens/Social'
+import { Story, buildSlides } from './screens/Story'
 import { HowItWorks, YourData } from './screens/Info'
 
-type Screen = 'story' | 'share' | 'match' | 'constellation' | 'how' | 'data'
+type Screen = 'story' | 'how' | 'data'
 
 export default function App() {
     const [state, setState] = useState<AppState | null>(null)
     const [error, setError] = useState('')
     const [screen, setScreen] = useState<Screen>('story')
     const [constellation, setConstellation] = useState<Constellation | null>(null)
+    const [currentId, setCurrentId] = useState('intro')
 
     useEffect(() => {
         const style = document.createElement('style')
@@ -25,7 +25,10 @@ export default function App() {
     }, [])
 
     async function refreshSocial(next: AppState) {
-        if (!next.run || !next.run.shareOptIn || next.run.status === 'queued' || next.run.status === 'running') return
+        if (!next.run || !next.run.shareOptIn || next.run.status === 'queued' || next.run.status === 'running') {
+            setConstellation(null)
+            return
+        }
         try {
             setConstellation((await api.constellation()).constellation)
         } catch (failure) {
@@ -38,7 +41,7 @@ export default function App() {
         void refreshSocial(next)
     }
 
-    // On open: load state. If a finished run was shared, re-check the match, then go straight to the story.
+    // On open: load state. A finished, shared run re-checks its match first.
     useEffect(() => {
         api.state()
             .then(async (loaded) => {
@@ -56,38 +59,63 @@ export default function App() {
     }, [])
 
     if (error) return <div className="shell"><ErrorNote message={error} /></div>
-    if (!state) return <div className="shell"><p className="muted">Loading...</p></div>
+    if (!state) return <div className="shell"><div className="loading"><RobotArt pose="wave" label="The Builder Recap robot" /><p className="muted">Loading...</p></div></div>
 
     const run = state.run
     const active = run && (run.status === 'queued' || run.status === 'running' || ((run.status === 'failed' || run.status === 'cancelled') && run.stageLog.length > 0))
     const complete = !!run && run.status === 'complete' && !!run.results && !!run.results.assembled
-    const badge = complete && run!.lastMatch && run!.lastMatch.twinsies ? ' *' : ''
+    const timeZoneName = (run && run.results && run.results.timeZoneName) || 'your time zone'
+
+    const slides = complete ? buildSlides(run!, constellation, {
+        onState: accept,
+        onNavigate: (target) => setScreen(target),
+        go: (id) => { setCurrentId(id); setScreen('story') },
+        next: () => {
+            const list = buildSlides(run!, constellation, { onState: accept, onNavigate: () => undefined, go: () => undefined, next: () => undefined, timeZoneName })
+            const position = list.findIndex((slide) => slide.id === currentId)
+            if (list[position + 1]) setCurrentId(list[position + 1].id)
+        },
+        timeZoneName
+    }) : []
+    const known = slides.some((slide) => slide.id === currentId)
+    const activeId = known ? currentId : slides.length > 0 ? slides[0].id : ''
 
     let body: React.ReactNode
-    if (screen === 'how') body = <HowItWorks state={state} />
+    if (screen === 'how') body = <HowItWorks state={state} onBack={() => setScreen('story')} />
     else if (screen === 'data') body = <YourData state={state} onState={accept} />
     else if (active) body = <Progress state={state} onState={accept} />
     else if (!complete) body = <Landing state={state} onState={accept} />
-    else if (screen === 'share') body = <Share run={run!} onState={accept} />
-    else if (screen === 'match') body = <MatchScreen run={run!} constellation={constellation} onState={accept} />
-    else if (screen === 'constellation') body = <ConstellationScreen run={run!} constellation={constellation} />
-    else body = <Story run={run!} constellation={constellation} onDone={(next) => setScreen(next as Screen)} />
+    else body = <Story run={run!} constellation={constellation} slides={slides} currentId={activeId} onCurrent={setCurrentId} />
 
-    const tab = (id: Screen, label: string) => <button className="tab" aria-current={screen === id ? 'page' : undefined} onClick={() => setScreen(id)}>{label}</button>
+    function openSlide(id: string) {
+        setCurrentId(id)
+        setScreen('story')
+    }
     return (
-        <div className="shell">
-            <div className="topbar">
-                <span className="tag">// Builder Recap {run ? run.year : ''}</span>
-                <nav aria-label="Sections">
-                    {complete && tab('story', 'Story')}
-                    {complete && tab('share', 'Share')}
-                    {complete && run!.shareOptIn && tab('match', `Match${badge}`)}
-                    {complete && run!.shareOptIn && tab('constellation', 'Constellation')}
-                    {tab('how', 'How it works')}
-                    {tab('data', 'Your data')}
+        <div className="layout">
+            <aside className="sidebar" aria-label="Menu">
+                <div className="brand">
+                    <span className="tag">// Builder Recap</span>
+                    <strong>{run ? run.year : ''}</strong>
+                </div>
+                <nav>
+                    {complete && (
+                        <ul className="chapters">
+                            {slides.map((slide) => (
+                                <li key={slide.id}>
+                                    <button className="tab" aria-current={screen === 'story' && slide.id === activeId ? 'page' : undefined} onClick={() => openSlide(slide.id)}>{slide.label}</button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <ul className="chapters fixed">
+                        <li><button className="tab" aria-current={screen === 'how' ? 'page' : undefined} onClick={() => setScreen('how')}>How it works</button></li>
+                        <li><button className="tab" aria-current={screen === 'data' ? 'page' : undefined} onClick={() => setScreen('data')}>Your data</button></li>
+                    </ul>
                 </nav>
-            </div>
-            {body}
+                {complete && <p className="muted sharing-status">Sharing: {run!.shareOptIn ? 'on' : 'off'}{run!.lastMatch && run!.lastMatch.twinsies ? ' (Twinsies!)' : ''}</p>}
+            </aside>
+            <main className="main">{body}</main>
         </div>
     )
 }

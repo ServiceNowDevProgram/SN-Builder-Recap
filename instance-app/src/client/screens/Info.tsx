@@ -3,7 +3,7 @@ import { api } from '../lib/api'
 import type { AppState } from '../types'
 import { ErrorNote, Panel } from '../components'
 
-export function HowItWorks({ state }: { state: AppState }) {
+export function HowItWorks({ state, onBack }: { state: AppState; onBack: () => void }) {
     return (
         <>
             <h1>How it works</h1>
@@ -25,7 +25,8 @@ export function HowItWorks({ state }: { state: AppState }) {
             <Panel>
                 <h2>Matching</h2>
                 <p>Your closest match is the person whose working-style vector is nearest to yours (cosine similarity). If you are each other's closest match, and the similarity and pool size clear the thresholds, you get Twinsies!.</p>
-                <p><a href={state.config.githubUrl} target="_blank" rel="noreferrer">Source and full methodology on GitHub</a></p>
+                <p>Builder Recap is open source. The repo has the full methodology, the exact payload, what the Worker stores and the install and uninstall steps: <a href={state.config.githubUrl} target="_blank" rel="noreferrer">{state.config.githubUrl}</a></p>
+                <p><button className="btn ghost" onClick={onBack}>Back to my recap</button></p>
             </Panel>
         </>
     )
@@ -71,7 +72,7 @@ export function YourData({ state, onState }: { state: AppState; onState: (state:
             </Panel>
             <Panel>
                 <h2>Uninstall</h2>
-                <p><strong>Delete your shared data first.</strong> Uninstalling the app does not reach the matching service, so your entry would stay there. Then remove the app from System Applications, and delete the <code>x_snc_bldrecap_run</code> table and the <code>x_snc_bldrecap.runner</code> event queue if they remain. The full steps are in the README.</p>
+                <p><strong>Delete your shared data first</strong> (the red button above). That is what removes you from the matching service: your twin code, your profile and your matches are deleted there. Uninstalling the app on its own cannot reach the service, so your entry would stay. After that, remove the app from System Applications, and delete the <code>x_snc_bldrecap_run</code> table and the <code>x_snc_bldrecap.runner</code> event queue if they remain. The full steps are in the <a href={`${state.config.githubUrl}#uninstall`} target="_blank" rel="noreferrer">README</a>.</p>
             </Panel>
             <p className="muted" role="status">{note}</p>
             {error && <ErrorNote message={error} />}

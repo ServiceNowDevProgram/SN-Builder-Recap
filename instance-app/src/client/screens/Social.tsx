@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { api } from '../lib/api'
 import type { AppState, Constellation as ConstellationData, RecapRun } from '../types'
 import { genreInfo } from '../genres'
-import { ErrorNote, Panel, ShareCard } from '../components'
-import { buildCardInput } from '../lib/card-input'
+import { ErrorNote, RobotArt } from '../components'
 import { layoutConstellation } from '../cards/layout'
 import { palette } from '../tokens'
 
@@ -13,13 +12,14 @@ const FIELD_NOTES: { [key: string]: string } = {
     year: 'The year analysed.',
     build: 'Share of your record-days per genre. Proportions only, no counts.',
     place: 'Share of your record-days in global scope versus custom scoped apps. No scope names.',
-    hours: 'Share of your activity in six four-hour blocks of the day (your timezone).',
+    hours: 'Share of your activity in six four-hour blocks of the day, in your time zone.',
     weekdays: 'Share of your activity per weekday, Monday first.',
     summary: 'Your top genres, home turf and a bucketed activity range (not an exact count).',
-    visibility: 'Whether your twin code may be shown in other people\'s constellations.'
+    visibility: "Whether your twin code may be shown in other people's constellations."
 }
 
-export function Share({ run, onState }: { run: RecapRun; onState: (state: AppState) => void }) {
+// The opt-in step of the story. Nothing is sent until the button is pressed.
+export function SharePanel({ run, onState, onNavigate, onShared, onSkip }: { run: RecapRun; onState: (state: AppState) => void; onNavigate: (screen: 'how') => void; onShared: () => void; onSkip: () => void }) {
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
     const payload = run.payload ? JSON.parse(run.payload) : null
@@ -35,46 +35,63 @@ export function Share({ run, onState }: { run: RecapRun; onState: (state: AppSta
         setError('')
         try {
             onState(await api.share())
+            onShared()
         } catch (failure) {
             setError((failure as Error).message)
         }
         setBusy(false)
     }
+    async function stop() {
+        if (!window.confirm('Delete your shared entry? Your twin code stops existing and your matches go with it. You can share again later.')) return
+        try {
+            onState(await api.deleteShared())
+        } catch (failure) {
+            setError((failure as Error).message)
+        }
+    }
     return (
-        <>
-            <h1>Share</h1>
-            <Panel>
-                <p>Sharing is optional. It sends proportions and buckets to a small matching service, so it can find the builder who works most like you. We don't store anything that identifies you or your instance. You get a twin code, which is a persistent pseudonym: if you post it next to your name, people can link the two.</p>
-                {!run.canShare && <p role="alert">Sharing is off for this run: it needs enough activity, and a finished run. Only you decide what happens next.</p>}
-                <details>
-                    <summary>Review exactly what we send</summary>
-                    {payload && <pre className="json">{JSON.stringify(payload, null, 2)}</pre>}
-                    <table className="fields"><tbody>
-                        {payload && Object.keys(payload).map((key) => <tr key={key}><th>{key}</th><td>{FIELD_NOTES[key] || ''}</td></tr>)}
-                    </tbody></table>
-                </details>
-                <label className="row" style={{ margin: '14px 0' }}>
-                    <input type="checkbox" checked={run.showCode} onChange={(event) => void toggle(event.target.checked)} />
-                    <span>Show my code in others' constellations. Codes are not linked to you unless you post yours publicly. If you turn this off you still appear, as an unlabeled dot.</span>
-                </label>
+        <div className="share-step">
+            <RobotArt pose={run.shareOptIn ? 'celebrate' : 'shield'} label="The Builder Recap robot" />
+            <h2>{run.shareOptIn ? 'You are in the pool' : 'Want to find the builder who works like you?'}</h2>
+            {run.shareOptIn ? (
+                <p>Your twin code is <strong>{run.twinCode}</strong>. You can send an update, or stop sharing and delete your entry at any time.</p>
+            ) : (
+                <>
+                    <p>Sharing is optional, and it is your call. If you opt in, Builder Recap sends proportions and buckets (no names, no record names, no counts) to a small matching service. It finds your closest match and shows you the rest of your story: the match, the crowd and your constellation.</p>
+                    <p>We don't store anything that identifies you or your instance. You get a twin code, which is a persistent pseudonym: if you post it next to your name, people can link the two.</p>
+                </>
+            )}
+            <p className="muted">Not sure what happens next? <button className="link" onClick={() => onNavigate('how')}>How it works</button> has the details, and links to the open source code.</p>
+            <details>
+                <summary>Review exactly what we send</summary>
+                {payload && <pre className="json">{JSON.stringify(payload, null, 2)}</pre>}
+                <table className="fields"><tbody>
+                    {payload && Object.keys(payload).map((key) => <tr key={key}><th>{key}</th><td>{FIELD_NOTES[key] || ''}</td></tr>)}
+                </tbody></table>
+            </details>
+            <label className="row check-row">
+                <input type="checkbox" checked={run.showCode} onChange={(event) => void toggle(event.target.checked)} />
+                <span>Show my code in other people's constellations. Codes are not linked to you unless you post yours. If you turn this off you still appear, as an unlabeled dot.</span>
+            </label>
+            {!run.canShare && !run.shareOptIn && <p role="alert">There is not enough activity to share yet, or the run is not finished.</p>}
+            <div className="row">
+                <button className="btn" disabled={busy || (!run.canShare && !run.shareOptIn)} onClick={() => void send()}>{run.shareOptIn ? 'Send an update' : 'Share and find my match'}</button>
                 {run.shareOptIn
-                    ? <p className="tag">You have shared. Your twin code is {run.twinCode}. Sending again updates your entry.</p>
-                    : null}
-                <button className="btn" disabled={busy || !run.canShare} onClick={() => void send()}>{run.shareOptIn ? 'Send an update' : 'Send and find my match'}</button>
-            </Panel>
+                    ? <button className="btn danger" onClick={() => void stop()}>Stop sharing</button>
+                    : <button className="btn ghost" onClick={onSkip}>Not now</button>}
+            </div>
+            {!run.shareOptIn && <p className="muted">Skipping is fine. You can change your mind any time from the menu on the left.</p>}
             {error && <ErrorNote message={error} />}
-        </>
+        </div>
     )
 }
 
-export function MatchScreen({ run, constellation, onState }: { run: RecapRun; constellation: ConstellationData | null; onState: (state: AppState) => void }) {
+export function MatchDetails({ run, onState }: { run: RecapRun; onState: (state: AppState) => void }) {
     const [error, setError] = useState('')
     const [busy, setBusy] = useState(false)
     const match = run.lastMatch
     useEffect(() => {
-        if (match && match.twinsies && !run.twinsiesSeen) {
-            api.twinsiesSeen().then(onState).catch(() => undefined)
-        }
+        if (match && match.twinsies && !run.twinsiesSeen) api.twinsiesSeen().then(onState).catch(() => undefined)
     }, [])
     async function check() {
         setBusy(true)
@@ -86,70 +103,50 @@ export function MatchScreen({ run, constellation, onState }: { run: RecapRun; co
         }
         setBusy(false)
     }
-    if (!run.shareOptIn || !match) {
-        return <><h1>Match</h1><Panel><p>Share first and Builder Recap will look for your closest match.</p></Panel></>
-    }
+    if (!match) return <p>No match data yet.</p>
     const closest = match.closestMatch
-    const twinInput = buildCardInput(run, match.twinsies ? 'twinsies' : 'match', constellation)
-    const firstReveal = !!match.twinsies && !run.twinsiesSeen
     return (
-        <>
-            <h1>Match</h1>
-            {match.twinsies && (
-                <Panel>
-                    <div className="twinsies">{firstReveal ? 'TWINSIES!' : 'Twinsies badge'}</div>
-                    <p>You and {match.twinsies.twinCode || 'a builder who prefers to stay unnamed'} are each other's closest match. Locked permanently.{match.twinsies.partnerLeft ? ' Your twin has since left the pool; the lock stays.' : ''}</p>
-                </Panel>
+        <div>
+            {match.twinsies && <div className="twinsies">TWINSIES!</div>}
+            {match.twinsies && <p>You and {match.twinsies.twinCode || 'a builder who prefers to stay unnamed'} are each other's closest match. Locked permanently.{match.twinsies.partnerLeft ? ' Your twin has since left the pool; the lock stays.' : ''}</p>}
+            {closest ? (
+                <>
+                    <p>Closest match: <strong>{closest.twinCode || 'a builder who prefers to stay unnamed'}</strong>, {closest.similarityPercent}% alike, mostly {genreInfo(closest.topBuildGenre).label}.</p>
+                    {match.closestMatchChanged && <p className="tag">New closest match since last time.</p>}
+                    {!match.twinsies && <p className="muted">Twinsies needs a mutual closest match of at least {match.twinsiesRule.minSimilarityPercent}% similarity and a pool of at least {match.twinsiesRule.minPoolSize} people. The pool has {match.poolSize} so far.</p>}
+                    <p className="muted">{match.genreTribeCount} others share your top genre. To find your match, search for their code in the Community thread.</p>
+                </>
+            ) : (
+                <p>No one else is in the pool yet. You are early. {match.genreTribeCount} other builder{match.genreTribeCount === 1 ? '' : 's'} share your top genre.</p>
             )}
-            <Panel>
-                {closest ? (
-                    <>
-                        <div className="big">{closest.similarityPercent}%</div>
-                        <p>Closest match: <strong>{closest.twinCode || 'a builder who prefers to stay unnamed'}</strong>, mostly {genreInfo(closest.topBuildGenre).label}.</p>
-                        {match.closestMatchChanged && <p className="tag">New closest match since last time.</p>}
-                        {!match.twinsies && closest && <p className="muted">Twinsies needs a mutual closest match of at least {match.twinsiesRule.minSimilarityPercent}% similarity and a pool of at least {match.twinsiesRule.minPoolSize} people. The pool has {match.poolSize} so far.</p>}
-                    </>
-                ) : (
-                    <p>No one else is in the pool yet. You are early. {match.genreTribeCount} other builder{match.genreTribeCount === 1 ? '' : 's'} share your top genre.</p>
-                )}
-                {closest && <p className="muted">{match.genreTribeCount} others share your top genre. Look for your match by code in the Community thread.</p>}
-                <button className="btn ghost" disabled={busy} onClick={() => void check()}>{busy ? 'Checking...' : 'Check again'}</button>
-                <p className="muted">Last checked: {run.lastMatchCheckedAt || 'just now'} (UTC). The closest match is rechecked every time you open the app.</p>
-            </Panel>
+            <button className="btn ghost" disabled={busy} onClick={() => void check()}>{busy ? 'Checking...' : 'Check again'}</button>
+            <p className="muted">Last checked: {run.lastMatchCheckedAt || 'just now'} (UTC). It is rechecked every time you open the app.</p>
             {error && <ErrorNote message={error} />}
-            {twinInput && (closest || match.twinsies) && <Panel><ShareCard input={twinInput} /></Panel>}
-        </>
+        </div>
     )
 }
 
-export function ConstellationScreen({ run, constellation }: { run: RecapRun; constellation: ConstellationData | null }) {
+export function ConstellationView({ constellation, tribe }: { constellation: ConstellationData | null; tribe: number }) {
     const [selected, setSelected] = useState<string | null>(null)
-    if (!run.shareOptIn) return <><h1>Constellation</h1><Panel><p>Share first to see the cluster you belong to.</p></Panel></>
-    const tribe = run.lastMatch ? run.lastMatch.genreTribeCount : 0
     if (!constellation || constellation.nodes.length < 2) {
-        return <><h1>Constellation</h1><Panel><p>You are on your own for now. {tribe} other builder{tribe === 1 ? '' : 's'} share your top genre.</p></Panel></>
+        return <p>You are on your own for now. {tribe} other builder{tribe === 1 ? '' : 's'} share your top genre.</p>
     }
     const layout = layoutConstellation(constellation, 800, 600)
     const picked = layout.nodes.find((node) => node.id === selected)
-    const input = buildCardInput(run, 'constellation', constellation)
     return (
-        <>
-            <h1>Constellation</h1>
-            <Panel>
-                <p>Everyone points to their closest match. Follow the arrows and every group ends in a pair.</p>
-                <svg className="graph" viewBox="0 0 800 600" role="img" aria-label={`Constellation of ${constellation.nodes.length} builders`}>
-                    {layout.edges.map((edge, index) => <line key={index} x1={edge.from.x} y1={edge.from.y} x2={edge.to.x} y2={edge.to.y} stroke={edge.type === 'twinsies' ? palette.acid : palette.violet} strokeWidth={edge.type === 'twinsies' ? 4 : 1.5} strokeOpacity={0.8} />)}
-                    {layout.nodes.map((node) => (
-                        <g key={node.id} tabIndex={0} onClick={() => setSelected(node.id)} onKeyDown={(event) => { if (event.key === 'Enter') setSelected(node.id) }} style={{ cursor: 'pointer' }}>
-                            {node.isYou && <circle cx={node.x} cy={node.y} r={17} fill="none" stroke={palette.text} strokeWidth={2} />}
-                            <circle cx={node.x} cy={node.y} r={node.isYou ? 10 : 7} fill={genreInfo(node.topBuildGenre).color} />
-                        </g>
-                    ))}
-                </svg>
-                {constellation.truncated && <p className="muted">Showing the closest part of a larger cluster.</p>}
-                <p aria-live="polite">{picked ? (picked.isYou ? `You: ${picked.twinCode}, ${genreInfo(picked.topBuildGenre).label}` : picked.twinCode ? `${picked.twinCode}, ${genreInfo(picked.topBuildGenre).label}` : `A builder who prefers to stay unnamed, ${genreInfo(picked.topBuildGenre).label}`) : 'Tap a dot to see who it is.'}</p>
-            </Panel>
-            {input && <Panel><ShareCard input={input} /></Panel>}
-        </>
+        <div>
+            <p>Everyone points to their closest match. Follow the arrows and every group ends in a pair.</p>
+            <svg className="graph" viewBox="0 0 800 600" role="img" aria-label={`Constellation of ${constellation.nodes.length} builders`}>
+                {layout.edges.map((edge, index) => <line key={index} x1={edge.from.x} y1={edge.from.y} x2={edge.to.x} y2={edge.to.y} stroke={edge.type === 'twinsies' ? palette.acid : palette.violet} strokeWidth={edge.type === 'twinsies' ? 4 : 1.5} strokeOpacity={0.8} />)}
+                {layout.nodes.map((node) => (
+                    <g key={node.id} tabIndex={0} onClick={() => setSelected(node.id)} onKeyDown={(event) => { if (event.key === 'Enter') setSelected(node.id) }} style={{ cursor: 'pointer' }}>
+                        {node.isYou && <circle cx={node.x} cy={node.y} r={17} fill="none" stroke={palette.text} strokeWidth={2} />}
+                        <circle cx={node.x} cy={node.y} r={node.isYou ? 10 : 7} fill={genreInfo(node.topBuildGenre).color} />
+                    </g>
+                ))}
+            </svg>
+            {constellation.truncated && <p className="muted">Showing the closest part of a larger cluster.</p>}
+            <p aria-live="polite">{picked ? (picked.isYou ? `You: ${picked.twinCode}, ${genreInfo(picked.topBuildGenre).label}` : picked.twinCode ? `${picked.twinCode}, ${genreInfo(picked.topBuildGenre).label}` : `A builder who prefers to stay unnamed, ${genreInfo(picked.topBuildGenre).label}`) : 'Tap a dot to see who it is.'}</p>
+        </div>
     )
 }

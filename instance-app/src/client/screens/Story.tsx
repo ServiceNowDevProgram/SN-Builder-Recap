@@ -1,84 +1,148 @@
-import React, { useEffect, useState } from 'react'
-import type { Constellation, RecapRun } from '../types'
-import { genreInfo, placeLabel, weekdayLabels, hourLabels } from '../genres'
-import { Panel, ShareCard } from '../components'
+import React, { useEffect, useRef, useState } from 'react'
+import type { AppState, Constellation, RecapRun } from '../types'
+import { CardActions, CardCanvas, Panel, RobotArt } from '../components'
 import { buildCardInput } from '../lib/card-input'
 import { cardAvailable } from '../cards/render'
 import type { CardType } from '../cards/render'
+import { ConstellationView, MatchDetails, SharePanel } from './Social'
 
-type Slide = { id: string; node: React.ReactNode }
+const SLIDE_MS = 7000
+const TICK_MS = 100
+const AUTOPLAY_KEY = 'builderRecap.autoplay'
 
-export function Story({ run, constellation, onDone }: { run: RecapRun; constellation: Constellation | null; onDone: (screen: string) => void }) {
-    const results = run.results!
-    const assembled = results.assembled!
-    const scan = results.scan!
-    const [index, setIndex] = useState(0)
+export interface Slide {
+    id: string
+    label: string
+    card?: CardType
+    // Slides with controls wait for the user instead of auto-advancing.
+    hold?: boolean
+    extra?: React.ReactNode
+    body?: React.ReactNode
+}
 
+export function buildSlides(run: RecapRun, constellation: Constellation | null, handlers: { onState: (state: AppState) => void; onNavigate: (screen: 'how') => void; go: (id: string) => void; next: () => void; timeZoneName: string }): Slide[] {
+    const input = (type: CardType) => buildCardInput(run, type, constellation)
+    const has = (type: CardType) => {
+        const built = input(type)
+        return !!built && cardAvailable(type, built)
+    }
     const slides: Slide[] = []
-    const cardSlide = (type: CardType, id: string, heading: string, extra?: React.ReactNode) => {
-        const input = buildCardInput(run, type, constellation)
-        if (!input || !cardAvailable(type, input)) return
-        slides.push({ id, node: <><h2>{heading}</h2>{extra}<ShareCard input={input} /></> })
+    const add = (slide: Slide) => {
+        if (!slide.card || has(slide.card)) slides.push(slide)
     }
-    slides.push({ id: 'intro', node: <><h1>Builder Recap {run.year}</h1><p>Here is what this instance remembers about your year. Tap through. Nothing leaves this page unless you share it.</p></> })
-    cardSlide('summary', 'summary', 'Your year in record-days', <p className="muted">A record-day is one record you touched on one day. Ten saves of the same business rule on a Tuesday count once.</p>)
-    cardSlide('genre', 'genre', `${genreInfo(assembled.topGenre).label}`, assembled.secondGenre ? <p>But you've been experimenting with {genreInfo(assembled.secondGenre).label}.</p> : null)
-    cardSlide('crowd', 'crowd', 'The crowd')
-    cardSlide('eras', 'eras', 'Your eras')
-    slides.push({ id: 'place', node: <><h2>Home turf: {placeLabel(assembled.topPlace)}</h2><p>{Math.round((assembled.placeProportions[assembled.topPlace] || 0) * 100)}% of your record-days. {assembled.topPlace === 'global_citizen' ? 'Global scope. We have all been there.' : 'Scoped and proud.'}</p></> })
-    slides.push({ id: 'rhythm', node: <RhythmSlide assembled={assembled} /> })
-    cardSlide('archetype', 'archetype', 'Your archetype')
-    cardSlide('toptrack', 'toptrack', 'Your top track', run.topTracks[0] && run.topTracks[0].name ? <p>On screen only: <strong>{run.topTracks[0].name}</strong> ({run.topTracks[0].type}). The card shows the count, not the name.</p> : null)
-    if (results.codeHabits && !results.codeHabits.skipped) {
-        const habits = results.codeHabits
-        slides.push({ id: 'code', node: <><h2>Code habits</h2><p>{habits.scriptsScanned} scripts looked at{habits.capped ? ' (capped, so this is a sample)' : ''}. Longest one: {habits.longestScriptChars.toLocaleString('en-US')} characters. Business rules calling update(): {habits.businessRuleUpdateCalls}. gs.log calls: {habits.logCalls}.</p></> })
+    const topTrack = run.topTracks[0]
+    add({ id: 'intro', label: 'Intro', card: 'intro' })
+    add({ id: 'summary', label: 'Your year', card: 'summary' })
+    add({ id: 'genre', label: 'Top genre', card: 'genre' })
+    add({ id: 'eras', label: 'Eras', card: 'eras' })
+    add({ id: 'place', label: 'Home turf', card: 'place' })
+    add({ id: 'rhythm', label: 'Rhythm', card: 'rhythm', extra: <p className="muted">Times are in your time zone ({handlers.timeZoneName}).</p> })
+    add({ id: 'archetype', label: 'Archetype', card: 'archetype' })
+    add({ id: 'toptrack', label: 'Top track', card: 'toptrack', extra: topTrack && topTrack.name ? <p>On screen only: <strong>{topTrack.name}</strong> ({topTrack.type}). The card shows the count, not the name.</p> : null })
+    add({ id: 'code', label: 'Code habits', card: 'code' })
+    add({ id: 'lowcode', label: 'Low-code', card: 'lowcode' })
+    add({ id: 'tests', label: 'Tests', card: 'tests' })
+    add({ id: 'sets', label: 'Update sets', card: 'sets' })
+    add({
+        id: 'share', label: run.shareOptIn ? 'Sharing: on' : 'Find my match', hold: true,
+        body: <SharePanel run={run} onState={handlers.onState} onNavigate={handlers.onNavigate} onShared={() => handlers.go('match')} onSkip={handlers.next} />
+    })
+    if (run.shareOptIn && run.lastMatch) {
+        add({ id: 'crowd', label: 'The crowd', card: 'crowd' })
+        add({ id: 'match', label: 'Your match', card: 'match', hold: true, extra: <MatchDetails run={run} onState={handlers.onState} /> })
+        add({ id: 'twinsies', label: 'Twinsies!', card: 'twinsies', hold: true })
+        add({ id: 'constellation', label: 'Constellation', card: 'constellation', hold: true, extra: <ConstellationView constellation={constellation} tribe={run.lastMatch.genreTribeCount} /> })
+        if (!run.lastMatch.closestMatch) slides.push({ id: 'match-empty', label: 'Your match', hold: true, body: <div><RobotArt pose="lonely" label="The robot waits hopefully" /><MatchDetails run={run} onState={handlers.onState} /></div> })
     }
-    if (results.lowCode) {
-        const low = results.lowCode
-        slides.push({ id: 'low', node: <><h2>Low-code</h2><p>Flows created: {low.flowsCreated} ({low.averageStepsPerFlow} steps each on average) vs {low.scriptsCreated} scripts. Subflow calls placed: {low.subflowCallsPlaced}. Decision tables: {low.decisionTablesCreated}. UI Builder pages: {low.uiBuilderPagesCreated}. AI agents: {low.aiAgentsCreated}. Playbooks: {low.playbooksCreated}.</p></> })
-        slides.push({ id: 'tests', node: <><h2>Tests</h2><p>{low.atfTestsCreated === 0 ? 'No ATF tests created this year. The platform is not judging. We are, a little.' : `${low.atfTestsCreated} ATF tests created. Future you says thanks.`}</p></> })
-    }
-    if (results.updateSets) {
-        slides.push({ id: 'sets', node: <><h2>Update sets</h2><p>{results.updateSets.created} created. {results.updateSets.testishNames} of them have names like "test" or "new". We will not name names.</p></> })
-    }
-    cardSlide('match', 'match', 'Your closest match')
-    cardSlide('twinsies', 'twinsies', 'Twinsies!')
-    cardSlide('constellation', 'constellation', 'Your constellation')
-    slides.push({ id: 'outro', node: <><h2>That is the year</h2><p>{run.shareOptIn ? 'You are in the pool. Check your match any time.' : 'Want to see who works like you? Sharing is optional and you review the exact JSON first.'}</p><div className="row"><button className="btn" onClick={() => onDone(run.shareOptIn ? 'match' : 'share')}>{run.shareOptIn ? 'See my match' : 'Review what I would share'}</button></div></> })
+    add({ id: 'outro', label: 'Outro', card: 'outro' })
+    return slides
+}
 
-    const bounded = Math.min(index, slides.length - 1)
+export function Story({ run, constellation, slides, currentId, onCurrent }: { run: RecapRun; constellation: Constellation | null; slides: Slide[]; currentId: string; onCurrent: (id: string) => void }) {
+    const reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const [autoplay, setAutoplay] = useState<boolean>(() => {
+        const stored = localStorage.getItem(AUTOPLAY_KEY)
+        return stored === null ? !reducedMotion : stored === 'on'
+    })
+    const [paused, setPaused] = useState(false)
+    const [actionsOpen, setActionsOpen] = useState(false)
+    const [elapsed, setElapsed] = useState(0)
+    const [variants, setVariants] = useState<{ [id: string]: number }>({})
+    const index = Math.max(0, slides.findIndex((slide) => slide.id === currentId))
+    const slide = slides[index]
+    const indexRef = useRef(index)
+    indexRef.current = index
+
+    useEffect(() => {
+        setElapsed(0)
+        setActionsOpen(false)
+    }, [slide.id])
+
+    const running = autoplay && !paused && !actionsOpen && !slide.hold && !document.hidden
+    useEffect(() => {
+        if (!running) return
+        const timer = setInterval(() => {
+            setElapsed((value) => {
+                if (value + TICK_MS >= SLIDE_MS) {
+                    const nextSlide = slides[indexRef.current + 1]
+                    if (nextSlide) onCurrent(nextSlide.id)
+                    return 0
+                }
+                return value + TICK_MS
+            })
+        }, TICK_MS)
+        return () => clearInterval(timer)
+    }, [running, slides.length])
+
     useEffect(() => {
         const handler = (event: KeyboardEvent) => {
-            if (event.key === 'ArrowRight') setIndex((value) => Math.min(value + 1, slides.length - 1))
-            if (event.key === 'ArrowLeft') setIndex((value) => Math.max(value - 1, 0))
+            const target = event.target as HTMLElement
+            if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return
+            if (event.key === 'ArrowRight' && slides[index + 1]) onCurrent(slides[index + 1].id)
+            if (event.key === 'ArrowLeft' && slides[index - 1]) onCurrent(slides[index - 1].id)
         }
         window.addEventListener('keydown', handler)
         return () => window.removeEventListener('keydown', handler)
-    }, [slides.length])
-    void scan
+    }, [index, slides])
+
+    function toggleAutoplay() {
+        const next = !autoplay
+        setAutoplay(next)
+        localStorage.setItem(AUTOPLAY_KEY, next ? 'on' : 'off')
+    }
+    const variant = variants[slide.id] || 0
+    const cardInput = slide.card ? buildCardInput(run, slide.card, constellation, variant) : null
     return (
-        <>
-            <Panel className="story">
-                <div className="dots" aria-hidden="true">{slides.map((slide, position) => <span key={slide.id} className={position <= bounded ? 'on' : ''} />)}</div>
-                <div aria-live="polite">{slides[bounded].node}</div>
-                <div className="row" style={{ justifyContent: 'space-between', marginTop: 16 }}>
-                    <button className="btn ghost" disabled={bounded === 0} onClick={() => setIndex(bounded - 1)}>Back</button>
-                    <span className="muted">{bounded + 1} / {slides.length}</span>
-                    <button className="btn" disabled={bounded === slides.length - 1} onClick={() => setIndex(bounded + 1)}>Next</button>
-                </div>
-            </Panel>
-        </>
+        <Panel className="story">
+            <div className="segments" aria-hidden="true">
+                {slides.map((item, position) => (
+                    <span key={item.id}><i style={{ width: position < index ? '100%' : position === index ? `${running || paused ? (elapsed / SLIDE_MS) * 100 : slide.hold || !autoplay ? 100 : 0}%` : '0%' }} /></span>
+                ))}
+            </div>
+            <div className="slide" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-live="polite">
+                {slide.body}
+                {slide.card && <SlideCard run={run} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => setVariants({ ...variants, [slide.id]: next })} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
+            </div>
+            <div className="row story-nav">
+                <button className="btn ghost" disabled={index === 0} onClick={() => onCurrent(slides[index - 1].id)}>Back</button>
+                <button className="tab" onClick={toggleAutoplay} aria-pressed={autoplay}>Auto-play {autoplay ? 'on' : 'off'}</button>
+                <span className="muted">{index + 1} / {slides.length}</span>
+                <button className="btn" disabled={index === slides.length - 1} onClick={() => onCurrent(slides[index + 1].id)}>Next</button>
+            </div>
+        </Panel>
     )
 }
 
-function RhythmSlide({ assembled }: { assembled: NonNullable<RecapRun['results']>['assembled'] & object }) {
-    const hourPeak = assembled.hoursProportions.indexOf(Math.max(...assembled.hoursProportions))
-    const dayPeak = assembled.weekdaysProportions.indexOf(Math.max(...assembled.weekdaysProportions))
+function SlideCard({ run, constellation, slide, variant, onVariant, onOpenChange, cardInputReady }: { run: RecapRun; constellation: Constellation | null; slide: Slide; variant: number; onVariant: (next: number) => void; onOpenChange: (open: boolean) => void; cardInputReady: boolean }) {
+    const input = slide.card ? buildCardInput(run, slide.card, constellation, variant) : null
+    if (!input || !cardInputReady) return <div>{slide.extra}</div>
     return (
-        <>
-            <h2>Your rhythm</h2>
-            <p>Busiest window: {hourLabels[hourPeak]} (your time). Busiest day: {weekdayLabels[dayPeak]}.</p>
-            <p className="muted">Hours are in six four-hour blocks, weekdays Monday to Sunday.</p>
-        </>
+        <div className="slide-grid">
+            <CardCanvas input={input} format="story" />
+            <div className="slide-side">
+                {slide.extra}
+                <CardActions input={input} variant={variant} onVariant={onVariant} onOpenChange={onOpenChange} />
+            </div>
+        </div>
     )
 }

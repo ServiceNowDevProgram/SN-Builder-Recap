@@ -217,4 +217,4 @@ Issues and pull requests are welcome. Keep to the privacy rules in `CLAUDE.md`: 
 
 ## License
 
-MIT, see `LICENSE`. Fonts: Unbounded and JetBrains Mono are bundled under the SIL Open Font License 1.1.
+MIT, see `LICENSE`. The robot character art in `instance-app/src/client/robot/` is generated from a base character supplied by the maintainer. Fonts: Unbounded and JetBrains Mono are bundled under the SIL Open Font License 1.1.

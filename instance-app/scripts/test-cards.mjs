@@ -12,7 +12,7 @@ const ts = require('typescript')
 const root = path.resolve(import.meta.dirname, '..')
 const clientDir = path.join(root, 'src/client')
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'recap-cards-'))
-const files = ['tokens.ts', 'genres.ts', 'types.ts', 'cards/layout.ts', 'cards/render.ts', 'cards/post-text.ts', 'lib/card-input.ts', 'contract/taxonomy.js']
+const files = ['tokens.ts', 'genres.ts', 'types.ts', 'cards/layout.ts', 'cards/render.ts', 'cards/robot.ts', 'cards/post-text.ts', 'lib/card-input.ts', 'contract/taxonomy.js']
 for (const file of files) {
     const source = fs.readFileSync(path.join(clientDir, file), 'utf8')
     let code = file.endsWith('.ts') ? ts.transpileModule(source, { compilerOptions: { module: 'ESNext', target: 'ES2022' } }).outputText : source
@@ -24,7 +24,11 @@ for (const file of files) {
 fs.symlinkSync(path.join(root, 'node_modules'), path.join(outDir, 'node_modules'))
 fs.writeFileSync(path.join(outDir, 'package.json'), '{"type":"module"}')
 const load = (name) => import(pathToFileURL(path.join(outDir, name)).href)
-const { createCanvas } = require('@napi-rs/canvas')
+const { createCanvas, loadImage } = require('@napi-rs/canvas')
+const robotModule = await load('cards/robot.js')
+const robotImages = {}
+for (const file of fs.readdirSync(path.join(clientDir, 'robot'))) robotImages[file.replace('.webp', '')] = await loadImage(path.join(clientDir, 'robot', file))
+const robots = robotModule.createRobotAssets(robotImages, (w, h) => createCanvas(w, h))
 const render = await load('cards/render.js')
 const postText = await load('cards/post-text.js')
 const genresModule = await load('genres.js')
@@ -55,15 +59,16 @@ const match = {
     poolSize: 80, genreTribeCount: 6, closestMatch: { twinCode: 'ACID-FOX-7', similarityPercent: 91, topBuildGenre: 'flow_fi' }, closestMatchChanged: false,
     twinsies: { twinCode: 'ACID-FOX-7', lockedAt: '2026-12-01', partnerLeft: false }, twinsiesRule: { minSimilarityPercent: 75, minPoolSize: 50 }, crowd: { genre: 'br_metal', topPercent: 4 }
 }
-const base = { year: 2026, twinCode: 'NEON-OTTER-42', recordDays: 1234, activityBucket: '100-499', assembled, match, constellation, topTrack: { genre: 'br_metal', saves: 87 } }
-const types = ['summary', 'genre', 'archetype', 'eras', 'crowd', 'toptrack', 'match', 'constellation', 'twinsies']
+const results = { year: 2026, scan: { recordDays: 1234 }, codeHabits: { skipped: false, scriptsScanned: 120, capped: false, longestScriptChars: 4200, businessRuleUpdateCalls: 3, logCalls: 11 }, lowCode: { flowsCreated: 14, scriptsCreated: 30, averageStepsPerFlow: 6, subflowCallsPlaced: 4, decisionTablesCreated: 1, uiBuilderPagesCreated: 2, aiAgentsCreated: 0, atfTestsCreated: 0, playbooksCreated: 0 }, updateSets: { created: 22, testishNames: 5 }, assembled }
+const base = { variant: 0, results, year: 2026, twinCode: 'NEON-OTTER-42', recordDays: 1234, activityBucket: '100-499', assembled, match, constellation, topTrack: { genre: 'br_metal', saves: 87 } }
+const types = ['intro', 'summary', 'genre', 'eras', 'place', 'rhythm', 'archetype', 'toptrack', 'code', 'lowcode', 'tests', 'sets', 'crowd', 'match', 'twinsies', 'constellation', 'outro']
 
 test('every card type renders in both formats at the right size', () => {
     for (const type of types) {
         for (const format of ['story', 'square']) {
             const { width, height } = tokens.cardFormats[format]
             const canvas = createCanvas(width, height)
-            render.drawCard(canvas.getContext('2d'), { ...base, type }, format)
+            render.drawCard(canvas.getContext('2d'), { ...base, type }, format, robots)
             assert.ok(canvas.toBuffer('image/png').length > 5000, `${type} ${format} produced a real image`)
         }
     }
@@ -90,6 +95,7 @@ test('optional cards are skipped when their data is missing', () => {
     assert.equal(render.cardAvailable('twinsies', { ...base, match: { ...match, twinsies: null } }), false)
     assert.equal(render.cardAvailable('toptrack', { ...base, topTrack: null }), false)
     assert.equal(render.cardAvailable('summary', base), true)
+    assert.equal(render.cardAvailable('code', { ...base, results: { ...results, codeHabits: { skipped: true } } }), false)
 })
 
 test('card input and post text never contain names that must stay on screen', () => {
@@ -107,8 +113,13 @@ if (process.env.RECAP_CARD_DUMP) {
     GlobalFonts.registerFromPath(path.join(fontsDir, 'jetbrains-mono-latin-700-normal.woff2'), 'JetBrains Mono')
     fs.mkdirSync(process.env.RECAP_CARD_DUMP, { recursive: true })
     for (const type of types) {
+        for (const format of ['square']) {
+            const sq = createCanvas(1080, 1080)
+            render.drawCard(sq.getContext('2d'), { ...base, type }, format, robots)
+            fs.writeFileSync(path.join(process.env.RECAP_CARD_DUMP, `${type}-square.png`), sq.toBuffer('image/png'))
+        }
         const canvas = createCanvas(1080, 1920)
-        render.drawCard(canvas.getContext('2d'), { ...base, type }, 'story')
+        render.drawCard(canvas.getContext('2d'), { ...base, type, variant: Number(process.env.RECAP_VARIANT || 0) }, 'story', robots)
         fs.writeFileSync(path.join(process.env.RECAP_CARD_DUMP, `${type}.png`), canvas.toBuffer('image/png'))
     }
 }

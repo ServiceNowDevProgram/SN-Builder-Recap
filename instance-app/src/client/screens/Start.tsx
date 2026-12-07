@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../lib/api'
 import type { AppState, PreflightCheck } from '../types'
-import { ErrorNote, Panel } from '../components'
+import { ErrorNote, Panel, RobotArt } from '../components'
 
 export function Landing({ state, onState }: { state: AppState; onState: (next: AppState) => void }) {
     const [checks, setChecks] = useState<PreflightCheck[] | null>(null)
@@ -42,6 +42,7 @@ export function Landing({ state, onState }: { state: AppState; onState: (next: A
     return (
         <>
             <h1>Builder Recap {year}</h1>
+            <RobotArt pose="wave" label="The Builder Recap robot waving" />
             <Panel>
                 <p>Your year on the platform, as a story. It reads who touched which records and when, sorts that into genres, and hands you a card or two to post.</p>
                 <p>The analysis runs on this instance, in the background, in small bounded chunks. You can close the tab. It covers what this instance remembers about your year, so work done elsewhere does not show up.</p>

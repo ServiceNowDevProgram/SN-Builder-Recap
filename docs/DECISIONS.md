@@ -52,3 +52,14 @@ Every place where the specs left a detail open, or where verification changed th
 - **Reopen behavior:** a completed, shared run re-checks the match on open and loads the constellation before showing the story.
 - **Twinsies reveal** plays once, then becomes a badge in the nav.
 - **No tagline.** The UI says "Builder Recap {year}" and nothing else.
+
+## Guided story and robot (feedback round)
+
+- **One guided experience.** The recap is a single story. Sharing is a step inside it, after the stats and before the match: one slide explains what sharing means, shows the exact JSON on request, and offers "Share and find my match" or "Not now". Match, crowd, Twinsies and constellation slides appear only after opting in. The left sidebar lists every chapter and a "Sharing: on/off" line, so the choice can be changed at any time ("Stop sharing" deletes the entry).
+- **Auto-advance.** Slides advance every 7 seconds with a segmented progress bar, paused on hover, focus, an open share box and slides with controls. A toggle turns auto-play off and remembers the choice. With `prefers-reduced-motion` it starts off.
+- **Every slide is a card.** Text-only slides became drawn cards (intro, place, rhythm, code, low-code, tests, update sets, outro), so each has art and can be downloaded.
+- **"Another look"** changes the pose, accent color, tint and wording of the card, not only the text.
+- **Robot character.** Poses are generated art made from the maintainer's base robot (kept with its chest mark, confirmed by the maintainer). `instance-app/scripts/process-robots.mjs` turns raw renders into small transparent webp files in `src/client/robot/`. On cards the green parts are tinted toward the genre color. Cards are still drawn in code, with the robot as one drawn image.
+- **Name kept: "record-day".** "Build day" or "touch day" would read as a count of days (at most 365), while the figure is in the thousands. The first card now says "One record touched on one day counts once."
+- **Copy fixes.** The genre aside no longer says "experimenting with Experimental": Experimental gets its own wording (work that fits no genre). Articles agree ("an Experimental record"). Rhythm says "your time zone" and the story names the zone on screen only, never on a card.
+- **Repo link.** `x_snc_bldrecap.github_url` points to the project repository, and How it works and Your data link to it (and to the README uninstall section).
