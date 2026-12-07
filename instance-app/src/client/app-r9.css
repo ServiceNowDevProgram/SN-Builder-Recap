@@ -107,3 +107,9 @@ summary{cursor:pointer;color:var(--acid)}
 .autoplay-switch:focus-visible .switch-track{outline:2px solid #fff;outline-offset:2px}
 .switch-state{min-width:2.4em;font-weight:700}
 .autoplay-switch[aria-checked=true] .switch-state{color:var(--acid)}
+
+.story canvas.robot-art{border:0;background:none;max-width:none;margin:0 auto 12px}
+.share-step{display:grid;grid-template-columns:140px 1fr;column-gap:28px;align-items:start}
+.share-step>.robot-art,.story .share-step>canvas.robot-art{grid-column:1;grid-row:1/span 30;width:140px;margin:0}
+.share-step>:not(.robot-art){grid-column:2}
+@media (max-width:760px){.share-step{display:block}.story .share-step>canvas.robot-art{width:110px;margin:0 0 12px}}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import './app-r8.css'
+import './app-r9.css'
 import { api } from './lib/api'
 import { cssVariables } from './tokens'
 import type { AppState, Constellation } from './types'
@@ -78,7 +78,9 @@ export default function App() {
         timeZoneName
     }) : []
     const known = slides.some((slide) => slide.id === currentId)
-    const activeId = known ? currentId : slides.length > 0 ? slides[0].id : ''
+    // An id that no longer exists (for example 'match' before a match is known) falls back to the share slide, never back to the intro.
+    const shareSlide = slides.find((slide) => slide.id === 'share')
+    const activeId = known ? currentId : shareSlide && currentId === 'match' ? shareSlide.id : slides.length > 0 ? slides[0].id : ''
 
     let body: React.ReactNode
     if (screen === 'how') body = <HowItWorks state={state} onBack={() => setScreen('story')} />
