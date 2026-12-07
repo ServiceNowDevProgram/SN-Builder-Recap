@@ -159,8 +159,7 @@ function chrome(ctx: Ctx, input: CardInput, width: number, height: number, accen
     brackets(ctx, width, height, accent)
     text(ctx, `// BUILDER RECAP ${input.year}`, pad, 112, `400 ${type.micro}px ${fonts.mono}`, accent)
     text(ctx, `[ ${input.type.toUpperCase()} ]`, width - pad, 112, `400 ${type.micro}px ${fonts.mono}`, palette.muted, 'right')
-    const seed = hash(`${input.type}${input.year}${input.recordDays}`)
-    text(ctx, `X:${String(seed % 9000).padStart(4, '0')} Y:${String((seed >>> 8) % 9000).padStart(4, '0')} // REC ${input.activityBucket || '--'}`, pad, height - 96, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
+    text(ctx, input.activityBucket ? `${input.year} // ${input.activityBucket} RECORD-DAYS` : `${input.year}`, pad, height - 96, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
     if (input.twinCode) {
         text(ctx, input.twinCode, width - pad, height - 96, `700 ${type.label}px ${fonts.mono}`, palette.lilac, 'right')
         barcode(ctx, input.twinCode, width - pad - 300, height - 84, 300, 22, withAlpha(palette.lilac, 0.8))
@@ -330,7 +329,12 @@ function content(input: CardInput): Content | null {
         }
         case 'crowd': {
             if (!input.match || !input.match.crowd) return null
-            return { kicker: 'THIS YEAR YOU WERE IN THE', big: { value: `TOP ${input.match.crowd.topPercent}%`, color: palette.acid }, lines: [{ text: `of ${genreInfo(input.match.crowd.genre).codeWord} listeners.` }], poses: ['crowd', 'celebrate', 'run'] }
+            {
+                const crowd = input.match.crowd
+                const genreLabel = genreInfo(crowd.genre).label
+                const pool = input.match.poolSize
+                return { kicker: `YOUR SPOT IN ${genreLabel.toUpperCase()}`, big: { value: `TOP ${crowd.topPercent}%`, color: palette.acid }, lines: [{ text: `You spend more of your year on ${genreLabel} than about ${Math.max(100 - crowd.topPercent, 1)}% of the ${pool} builders in the pool.` }, { text: 'Measured by share of record-days. The pool is everyone who shared this year.', small: true, color: palette.muted }], poses: ['crowd', 'celebrate', 'run'] }
+            }
         }
         case 'match': {
             const closest = input.match && input.match.closestMatch

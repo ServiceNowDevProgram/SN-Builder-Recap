@@ -137,7 +137,7 @@ Nine archetypes (Night Owl, Early Bird, Weekend Warrior, One-Genre Wonder, Low-C
 
 Your payload becomes a vector: genre shares (weight 0.5), place shares (0.2), hours (0.15) and weekdays (0.15), each block scaled by the square root of its weight. **Similarity** is cosine similarity, shown as a percentage. Your **closest match** is the nearest neighbour, with no threshold. When two people are each other's closest match **and** they are at least 75% similar **and** the year's pool has at least 50 people, they become **Twinsies!** and are locked permanently. Both numbers are Worker config.
 
-**Crowd comparison** ("top 4% of Business Rule Metal listeners") appears only when the pool has at least 50 people and at least 10 share your top genre. Until you have a match you see a genre tribe count, which works at any pool size.
+**Crowd comparison** ("Top 4% in Business Rule Metal": you put more of your year into it than about 96% of the pool, by share of record-days) appears only when the pool has at least 50 people and at least 10 share your top genre. Until you have a match you see a genre tribe count, which works at any pool size.
 
 ### Constellations
 

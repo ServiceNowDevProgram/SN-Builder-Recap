@@ -36,7 +36,7 @@ export function postVariants(input: CardInput): string[] {
             ]
         case 'crowd':
             return [
-                input.match && input.match.crowd ? `Top ${input.match.crowd.topPercent}% of ${genreInfo(input.match.crowd.genre).codeWord} listeners in Builder Recap ${year}. ${TAGS}` : `Builder Recap ${year}. ${TAGS}`,
+                input.match && input.match.crowd ? `Top ${input.match.crowd.topPercent}% for ${genreInfo(input.match.crowd.genre).label} in Builder Recap ${year}: I spend more of my year on it than most of the pool. ${TAGS}` : `Builder Recap ${year}. ${TAGS}`,
                 `Turns out I am not the only one. Crowd comparison, Builder Recap ${year}. #BuilderRecap`
             ]
         case 'toptrack':

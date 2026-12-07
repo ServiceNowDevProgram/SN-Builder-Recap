@@ -148,7 +148,7 @@ These are screens, not tabs. Navigation feels like a story, with a persistent me
    - Intro
    - Total saves
    - Top genre, with the second genre as "but you've been experimenting with..."
-   - Crowd comparison, only for users who shared and only when `match.crowd` is not null: "Top 4% of METAL listeners this year". Otherwise the card is left out, and the genre tribe count appears on the Match screen instead.
+   - Crowd comparison, only for users who shared and only when `match.crowd` is not null: "Top 4% in Business Rule Metal: you spend more of your year on it than about 96% of the pool". Otherwise the card is left out, and the genre tribe count appears on the Match screen instead.
    - Eras: the year as a timeline of genre eras and quiet months
    - Place
    - Rhythm
