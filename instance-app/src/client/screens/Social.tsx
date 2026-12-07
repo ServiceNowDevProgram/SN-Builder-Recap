@@ -131,17 +131,18 @@ export function ConstellationView({ constellation, tribe }: { constellation: Con
     if (!constellation || constellation.nodes.length < 2) {
         return <p>You are on your own for now. {tribe} other builder{tribe === 1 ? '' : 's'} share your top genre.</p>
     }
-    const layout = layoutConstellation(constellation, 800, 600)
+    const small = constellation.nodes.length <= 3
+    const layout = layoutConstellation(constellation, 800, small ? 320 : 600)
     const picked = layout.nodes.find((node) => node.id === selected)
     return (
         <div>
-            <p>Everyone points to their closest match. Follow the arrows and every group ends in a pair.</p>
-            <svg className="graph" viewBox="0 0 800 600" role="img" aria-label={`Constellation of ${constellation.nodes.length} builders`}>
+            <p>{small ? `A cluster of ${constellation.nodes.length}, so far. It grows when someone's closest match is you or them, and the more builders share, the more this fills in.` : 'Everyone points to their closest match. Follow the arrows and every group ends in a pair.'}</p>
+            <svg className="graph" viewBox={`0 0 800 ${small ? 320 : 600}`} role="img" aria-label={`Constellation of ${constellation.nodes.length} builders`}>
                 {layout.edges.map((edge, index) => <line key={index} x1={edge.from.x} y1={edge.from.y} x2={edge.to.x} y2={edge.to.y} stroke={edge.type === 'twinsies' ? palette.acid : palette.violet} strokeWidth={edge.type === 'twinsies' ? 4 : 1.5} strokeOpacity={0.8} />)}
                 {layout.nodes.map((node) => (
                     <g key={node.id} tabIndex={0} onClick={() => setSelected(node.id)} onKeyDown={(event) => { if (event.key === 'Enter') setSelected(node.id) }} style={{ cursor: 'pointer' }}>
-                        {node.isYou && <circle cx={node.x} cy={node.y} r={17} fill="none" stroke={palette.text} strokeWidth={2} />}
-                        <circle cx={node.x} cy={node.y} r={node.isYou ? 10 : 7} fill={genreInfo(node.topBuildGenre).color} />
+                        {node.isYou && <circle cx={node.x} cy={node.y} r={small ? 38 : 17} fill="none" stroke={palette.text} strokeWidth={2} />}
+                        <circle cx={node.x} cy={node.y} r={small ? (node.isYou ? 26 : 20) : node.isYou ? 10 : 7} fill={genreInfo(node.topBuildGenre).color} />
                     </g>
                 ))}
             </svg>

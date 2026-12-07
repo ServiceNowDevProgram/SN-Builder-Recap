@@ -14,6 +14,14 @@ export interface PlacedNode {
 // of times, so the same constellation always draws the same shape (needed for stable cards and tests).
 export function layoutConstellation(constellation: Constellation, width: number, height: number): { nodes: PlacedNode[]; edges: { from: PlacedNode; to: PlacedNode; type: string }[] } {
     const count = constellation.nodes.length
+    if (count <= 3) {
+        // Tiny clusters get fixed, well-spaced positions: a force layout squeezes them into a clump.
+        const spots = count === 2 ? [[0.3, 0.45], [0.7, 0.45]] : [[0.3, 0.25], [0.7, 0.25], [0.5, 0.68]]
+        const fixed: PlacedNode[] = constellation.nodes.map((node, index) => ({ id: node.id, twinCode: node.twinCode, topBuildGenre: node.topBuildGenre, isYou: node.isYou, x: width * spots[index][0], y: height * spots[index][1] }))
+        const byId: { [id: string]: PlacedNode } = {}
+        fixed.forEach((node) => { byId[node.id] = node })
+        return { nodes: fixed, edges: constellation.edges.filter((edge) => byId[edge.from] && byId[edge.to]).map((edge) => ({ from: byId[edge.from], to: byId[edge.to], type: edge.type })) }
+    }
     const nodes: any[] = constellation.nodes.map((node, index) => ({
         ...node,
         x: Math.cos((index / Math.max(count, 1)) * Math.PI * 2) * 100,

@@ -201,9 +201,12 @@ function drawEras(ctx: Ctx, input: CardInput, x: number, y: number, width: numbe
     }
 }
 
+const SMALL_CLUSTER = 3
+
 function drawConstellation(ctx: Ctx, input: CardInput, x: number, y: number, width: number, height: number) {
     if (!input.constellation) return
     const layout = layoutConstellation(input.constellation, width, height)
+    const small = input.constellation.nodes.length <= SMALL_CLUSTER
     layout.edges.forEach((edge) => {
         ctx.strokeStyle = edge.type === 'twinsies' ? palette.acid : withAlpha(palette.lilac, 0.5)
         ctx.lineWidth = edge.type === 'twinsies' ? 6 : 2.5
@@ -213,7 +216,7 @@ function drawConstellation(ctx: Ctx, input: CardInput, x: number, y: number, wid
         ctx.stroke()
     })
     layout.nodes.forEach((node) => {
-        const radius = node.isYou ? 22 : 13
+        const radius = small ? (node.isYou ? 40 : 32) : node.isYou ? 22 : 13
         if (node.isYou) {
             ctx.strokeStyle = palette.text
             ctx.lineWidth = 4
@@ -227,6 +230,7 @@ function drawConstellation(ctx: Ctx, input: CardInput, x: number, y: number, wid
         ctx.fill()
         // Only the owner's own code is ever printed on a card.
         if (node.isYou && node.twinCode) text(ctx, node.twinCode, x + node.x, y + node.y + radius + 46, `700 ${type.micro}px ${fonts.mono}`, palette.text, 'center')
+        if (small && !node.isYou) text(ctx, 'YOUR MATCH', x + node.x, y + node.y + radius + 46, `700 ${type.micro}px ${fonts.mono}`, palette.lilac, 'center')
     })
 }
 
@@ -340,6 +344,9 @@ function content(input: CardInput): Content | null {
         }
         case 'constellation':
             if (!input.constellation || input.constellation.nodes.length < 2) return null
+            if (input.constellation.nodes.length <= SMALL_CLUSTER) {
+                return { kicker: 'YOUR CONSTELLATION', lines: [{ text: `A cluster of ${input.constellation.nodes.length}, so far.` }, { text: 'It grows when someone\'s closest match is you or them.', small: true, color: palette.muted }], chart: 'constellation', poses: ['twins', 'telescope'] }
+            }
             return { kicker: 'YOUR CONSTELLATION', lines: [], chart: 'constellation', poses: ['telescope'] }
         case 'outro':
             return { kicker: 'THAT IS THE YEAR', headline: { value: `SEE YOU IN ${input.year + 1}`, color: palette.acid }, lines: [{ text: 'Go save something.' }], poses: ['celebrate', 'wave', 'run'] }
@@ -412,10 +419,13 @@ export function drawCard(ctx: Ctx, input: CardInput, format: CardFormat, robots?
         drawBars(ctx, input.assembled.weekdaysProportions, weekdayLabels, chartBox.x + chartBox.w * 0.57, chartBox.y, chartBox.w * 0.43, chartBox.h, palette.violet)
     }
     if (body.chart === 'constellation') {
-        const box = tall ? { x: pad, y: 280, w: width - pad * 2, h: 1200 } : { x: pad, y: 200, w: width - pad * 2, h: 700 }
+        const smallCluster = !!input.constellation && input.constellation.nodes.length <= SMALL_CLUSTER
+        const box = smallCluster
+            ? tall ? { x: pad, y: y + 20, w: width - pad * 2, h: 330 } : { x: pad, y: 640, w: width - pad * 2, h: 250 }
+            : tall ? { x: pad, y: 280, w: width - pad * 2, h: 1200 } : { x: pad, y: 200, w: width - pad * 2, h: 700 }
         drawConstellation(ctx, input, box.x, box.y, box.w, box.h)
     }
-    if (robots && body.chart !== 'constellation') {
+    if (robots && (body.chart !== 'constellation' || (!!input.constellation && input.constellation.nodes.length <= SMALL_CLUSTER))) {
         const pose = body.poses[variant % body.poses.length]
         const image = robots.robot(pose, variant === 0 ? null : hexToHue(topGenre.color))
         if (image) {
