@@ -51,8 +51,8 @@ The instance app, the Worker, the contract and the tests are built. Three things
 
 Builder Recap is a scoped app. Install it on a **development instance**, not production.
 
-1. Download the update set from the latest GitHub release.
-2. Import it into your instance, preview it, commit it.
+1. Get the update set. **No release has been published yet**, so there is nothing to download today. The update set is a build output (`builder_recap_1_0_0.zip`) and is not stored in the repo. Until a release exists, build it yourself with the steps under "Fork it and run your own" below, using `npx now-sdk pack`. When a release is published, the file will be attached to it.
+2. On your instance go to System Update Sets, Retrieved Update Sets, import the XML, preview it, commit it.
 3. Open `/x_snc_bldrecap_recap.do` (or find "Builder Recap" in the application navigator). A short preflight check tells you if anything is missing, then you press start.
 
 You need the `x_snc_bldrecap.user` role (admins have it automatically). Matching and sharing are optional and need outbound HTTPS from the instance. The recap itself works without it.
