@@ -112,6 +112,11 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
         localStorage.setItem(AUTOPLAY_KEY, next ? 'on' : 'off')
     }
     const variant = color
+    const playButton = (
+        <button className="playpause" onClick={toggleAutoplay} aria-pressed={autoplay} aria-label={autoplay ? 'Pause auto-play' : 'Resume auto-play'} title={autoplay ? 'Pause auto-play' : 'Resume auto-play'}>
+            <span aria-hidden="true">{autoplay ? '\u275A\u275A' : '\u25B6'}</span> {autoplay ? 'Pause' : 'Play'}
+        </button>
+    )
     const cardInput = slide.card ? buildCardInput(run, slide.card, constellation, variant) : null
     return (
         <Panel className="story">
@@ -122,11 +127,11 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
             </div>
             <div className="slide" aria-live="polite">
                 {slide.body}
-                {slide.card && <SlideCard run={run} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => { setColor(next); try { window.localStorage.setItem('builderRecap.color', String(next)) } catch (storageError) { /* storage can be blocked */ } }} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
+                {slide.card && <SlideCard playButton={playButton} run={run} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => { setColor(next); try { window.localStorage.setItem('builderRecap.color', String(next)) } catch (storageError) { /* storage can be blocked */ } }} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
             </div>
             <div className="row story-nav">
                 <button className="btn ghost" disabled={index === 0} onClick={() => onCurrent(slides[index - 1].id)}>Back</button>
-                <button className="tab" onClick={toggleAutoplay} aria-pressed={autoplay} aria-label={autoplay ? 'Pause auto-play' : 'Resume auto-play'} title={autoplay ? 'Pause auto-play' : 'Resume auto-play'}>{autoplay ? '\u275A\u275A' : '\u25B6'}</button>
+                {!(slide.card && cardInput) && playButton}
                 <span className="muted">{index + 1} / {slides.length}</span>
                 <button className="btn" disabled={index === slides.length - 1} onClick={() => onCurrent(slides[index + 1].id)}>Next</button>
             </div>
@@ -134,7 +139,7 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
     )
 }
 
-function SlideCard({ run, constellation, slide, variant, onVariant, onOpenChange, cardInputReady }: { run: RecapRun; constellation: Constellation | null; slide: Slide; variant: number; onVariant: (next: number) => void; onOpenChange: (open: boolean) => void; cardInputReady: boolean }) {
+function SlideCard({ playButton, run, constellation, slide, variant, onVariant, onOpenChange, cardInputReady }: { playButton: React.ReactNode; run: RecapRun; constellation: Constellation | null; slide: Slide; variant: number; onVariant: (next: number) => void; onOpenChange: (open: boolean) => void; cardInputReady: boolean }) {
     const input = slide.card ? buildCardInput(run, slide.card, constellation, variant) : null
     if (!input || !cardInputReady) return <div>{slide.extra}</div>
     return (
@@ -143,6 +148,7 @@ function SlideCard({ run, constellation, slide, variant, onVariant, onOpenChange
             <div className="slide-side">
                 {slide.extra}
                 <CardActions input={input} variant={variant} onVariant={onVariant} onOpenChange={onOpenChange} />
+                {playButton}
             </div>
         </div>
     )

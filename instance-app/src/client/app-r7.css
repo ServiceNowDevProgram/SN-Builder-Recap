@@ -98,3 +98,7 @@ summary{cursor:pointer;color:var(--acid)}
  .slide-grid{grid-template-columns:1fr}
  .slide-grid canvas{height:auto;width:100%}
 }
+
+.playpause{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:12px 20px;font:inherit;font-size:1rem;color:var(--text,#fff);background:transparent;border:2px solid var(--line);cursor:pointer}
+.playpause:hover,.playpause:focus-visible{border-color:var(--acid)}
+.playpause span{font-size:1.1rem;color:var(--acid)}
