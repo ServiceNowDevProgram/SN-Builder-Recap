@@ -363,7 +363,7 @@ export function drawCard(ctx: Ctx, input: CardInput, format: CardFormat, robots?
     const body = content(input)
     const topGenre = genreInfo(input.assembled.topGenre)
     const variant = input.variant % VARIANT_COUNT
-    const accents = [topGenre.color, palette.acid, palette.violet]
+    const accents = [palette.acid, topGenre.color, palette.violet]
     const accent = input.type === 'match' || input.type === 'twinsies' || input.type === 'constellation' ? palette.acid : accents[variant]
     background(ctx, width, height, accent, hash(`${input.type}${input.assembled.topGenre}${variant}`), variant)
     chrome(ctx, input, width, height, accent)
@@ -417,7 +417,7 @@ export function drawCard(ctx: Ctx, input: CardInput, format: CardFormat, robots?
     }
     if (robots && body.chart !== 'constellation') {
         const pose = body.poses[variant % body.poses.length]
-        const image = robots.robot(pose, variant === 1 ? null : hexToHue(topGenre.color))
+        const image = robots.robot(pose, variant === 0 ? null : hexToHue(topGenre.color))
         if (image) {
             const ratio = image.width / image.height
             const drawHeight = robotRect.size

@@ -96,7 +96,7 @@ export function CardActions({ input, variant, onVariant, onOpenChange }: { input
         <div className="card-actions">
             <div className="row">
                 <div className="swatches" role="group" aria-label="Card color">
-                    {[['Genre color', genreInfo(input.assembled.topGenre).color], ['Acid green', palette.acid], ['Violet', palette.violet]].map(([label, color], index) => (
+                    {[['Acid green', palette.acid], ['Genre color', genreInfo(input.assembled.topGenre).color], ['Violet', palette.violet]].map(([label, color], index) => (
                         <button key={label} className="swatch" style={{ background: color }} aria-label={label} title={label} aria-pressed={variant % 3 === index} onClick={() => onVariant(index)} />
                     ))}
                 </div>
