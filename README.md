@@ -1,10 +1,42 @@
-# Builder Recap
+<h1 align="center">Builder Recap</h1>
 
-A year in review for ServiceNow builders, in the spirit of the music-streaming recaps. It looks at which records you touched this year, files them into 18 made-up music genres (Business Rule Metal, Flow-fi, UI Builder Techno), and tells you your story as a tap-through set of cards. If you want, it also finds the builder who works most like you.
+<p align="center"><b>Your year of building on ServiceNow, played back like a year-end music recap.</b><br>
+18 made-up genres. One robot. Zero identifying data leaving your instance.</p>
+
+<p align="center">
+  <img src="docs/images/card-intro.jpg" width="19%" alt="Intro card">
+  <img src="docs/images/card-genre.jpg" width="19%" alt="Top genre card with the robot wearing headphones">
+  <img src="docs/images/card-rhythm.jpg" width="19%" alt="Rhythm card with hour and weekday bars">
+  <img src="docs/images/card-twinsies.jpg" width="19%" alt="Twinsies card with two robots high-fiving">
+  <img src="docs/images/card-constellation-big.jpg" width="19%" alt="Constellation card with a network of builders">
+</p>
+<p align="center"><sub>Cards rendered from synthetic test data. Every card downloads as a PNG, story (9:16) or square (1:1).</sub></p>
+
+## What is this?
+
+Builder Recap looks at which records you touched on your instance this year, files them into genres (Business Rule Metal, Flow-fi, UI Builder Techno, AI Agent Hyperpop...), and tells your story as a guided, auto-playing set of cards, starring a small robot who has opinions about your weekends.
+
+If you want, it also finds the builder who works most like you. Your closest match, a **Twinsies!** lock when two people pick each other, and a **constellation** of everyone near you.
 
 Pro-code and low-code builders are both first-class. This is for fun and for finding your people. It is not a productivity score, and it will not rank you against anyone.
 
-> Screenshots: add them to `docs/screenshots/` after the first public release build.
+## The experience
+
+- **One guided flow.** Open the page, press start, and the recap plays: your year, top genre, eras, home turf, rhythm, archetype, top track, code habits, low-code, tests, update sets. A left sidebar lets you jump around, and auto-play can be switched off.
+- **Sharing is a step inside the story,** after you have seen your numbers. You see exactly what would be sent (one click, collapsed by default), then opt in or skip. Skip, and the match chapters simply do not appear. Change your mind any time from the sidebar.
+- **Cards you can post.** Pick a color (acid green, your genre color or violet), press share, and you get a PNG plus ready-to-paste post text. No LinkedIn integration, no tracking.
+- **Matching.** Closest match with a similarity percentage, a crowd comparison ("top 4% of Business Rule Metal builders") once the pool is big enough, Twinsies for mutual matches, and a constellation of your neighbourhood.
+
+<p align="center">
+  <img src="docs/images/card-archetype.jpg" width="24%" alt="Archetype card">
+  <img src="docs/images/card-toptrack.jpg" width="24%" alt="Top track card">
+  <img src="docs/images/card-crowd.jpg" width="24%" alt="Crowd comparison card">
+  <img src="docs/images/card-genre-square.jpg" width="24%" alt="Square format card">
+</p>
+
+## Privacy in one paragraph
+
+Everything is analysed **on your instance**. Nothing leaves unless you press share, and then only a small JSON of proportions and buckets that you can read first: no names, emails, instance names, scope names, record names or sys_ids. The Worker rejects unknown fields, stores no IPs or headers, and renders nothing. We don't store anything that identifies you or your instance. Your twin code is a persistent pseudonym though, so if you post it next to your name, people can connect the two. Details, field by field, are [below](#what-is-sent).
 
 ## Status
 
@@ -109,7 +141,7 @@ Your payload becomes a vector: genre shares (weight 0.5), place shares (0.2), ho
 
 ### Constellations
 
-Every person points at their closest match. The links form clusters, and every cluster contains a mutual pair. The app shows your whole cluster as a graph, capped in size. You can opt out of having your code shown. People who opt out still appear as unlabeled dots in their genre color.
+Every person points at their closest match. Those links form clusters, and every cluster contains a mutual pair. Because one link per person makes small clusters, each person in your cluster also links to their next closest people (`CONSTELLATION_NEAR_LINKS`, default 2, for `CONSTELLATION_NEAR_DEPTH` rounds, default 2), drawn as faint lines. The app shows the whole neighbourhood as a graph, capped in size (`CONSTELLATION_MAX_NODES`). A cluster of three or fewer is drawn as a pair view instead. You can opt out of having your code shown. People who opt out still appear as unlabeled dots in their genre color.
 
 ## What it touches on the instance
 
@@ -207,7 +239,7 @@ docs/           specs, contract, verification log, decisions, PDI checklist
 
 ```
 cd contract && npm test               # contract (14)
-cd worker && npm test                 # Worker (62)
+cd worker && npm test                 # Worker (64)
 cd instance-app && npm test           # analysis (16) and cards (5)
 ```
 
