@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Builder Recap visibility patch",
+  "type": "object",
+  "required": [
+    "showCodeInConstellations"
+  ],
+  "properties": {
+    "showCodeInConstellations": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

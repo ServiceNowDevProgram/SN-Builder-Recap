@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+.wrangler/
+.dev.vars
+.env
+.env.*
+.DS_Store
+.remember/
+.now-sdk/
+*.log
+instance-app/src/contract/

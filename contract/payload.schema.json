@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Builder Recap payload",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "appVersion",
+    "year",
+    "build",
+    "place",
+    "hours",
+    "weekdays",
+    "summary",
+    "visibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "appVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "maxLength": 16
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2100
+    },
+    "build": {
+      "type": "object",
+      "properties": {
+        "br_metal": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "si_jazz": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cs_pop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "uip_easy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "flow_fi": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "catalog_country": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "portal_indie": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "integration_dubstep": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "acl_hardcore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "atf_classical": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ui_punk": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "uib_techno": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ai_hyperpop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "decision_prog": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "schema_drone": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "event_synthwave": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "job_ambient": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "experimental": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "place": {
+      "type": "object",
+      "properties": {
+        "global_citizen": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "custom_builder": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "hr": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "csm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "security": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "grc": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "platform_tinkerer": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "other": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "hours": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "weekdays": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "minItems": 7,
+      "maxItems": 7
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "topBuildGenre",
+        "topPlace",
+        "activityBucket"
+      ],
+      "properties": {
+        "topBuildGenre": {
+          "type": "string",
+          "enum": [
+            "br_metal",
+            "si_jazz",
+            "cs_pop",
+            "uip_easy",
+            "flow_fi",
+            "catalog_country",
+            "portal_indie",
+            "integration_dubstep",
+            "acl_hardcore",
+            "atf_classical",
+            "ui_punk",
+            "uib_techno",
+            "ai_hyperpop",
+            "decision_prog",
+            "schema_drone",
+            "event_synthwave",
+            "job_ambient",
+            "experimental"
+          ]
+        },
+        "secondBuildGenre": {
+          "type": "string",
+          "enum": [
+            "br_metal",
+            "si_jazz",
+            "cs_pop",
+            "uip_easy",
+            "flow_fi",
+            "catalog_country",
+            "portal_indie",
+            "integration_dubstep",
+            "acl_hardcore",
+            "atf_classical",
+            "ui_punk",
+            "uib_techno",
+            "ai_hyperpop",
+            "decision_prog",
+            "schema_drone",
+            "event_synthwave",
+            "job_ambient",
+            "experimental"
+          ]
+        },
+        "topPlace": {
+          "type": "string",
+          "enum": [
+            "global_citizen",
+            "custom_builder",
+            "hr",
+            "csm",
+            "security",
+            "grc",
+            "platform_tinkerer",
+            "other"
+          ]
+        },
+        "activityBucket": {
+          "type": "string",
+          "enum": [
+            "20-99",
+            "100-499",
+            "500-1999",
+            "2000+"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "visibility": {
+      "type": "object",
+      "required": [
+        "showCodeInConstellations"
+      ],
+      "properties": {
+        "showCodeInConstellations": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

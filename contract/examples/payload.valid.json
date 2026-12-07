@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "year": 2026,
+  "build": { "br_metal": 0.31, "flow_fi": 0.22, "si_jazz": 0.12, "cs_pop": 0.1, "ui_punk": 0.1, "uib_techno": 0.05, "schema_drone": 0.05, "experimental": 0.05 },
+  "place": { "global_citizen": 0.7, "custom_builder": 0.3 },
+  "hours": [0.02, 0.01, 0.3, 0.35, 0.22, 0.1],
+  "weekdays": [0.21, 0.22, 0.2, 0.19, 0.14, 0.02, 0.02],
+  "summary": { "topBuildGenre": "br_metal", "secondBuildGenre": "flow_fi", "topPlace": "global_citizen", "activityBucket": "100-499" },
+  "visibility": { "showCodeInConstellations": true }
+}

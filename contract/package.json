@@ -1,0 +1,11 @@
+{
+  "name": "builder-recap-contract",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build:schema": "node scripts/build-schema.mjs",
+    "test": "node --test test/"
+  }
+}
