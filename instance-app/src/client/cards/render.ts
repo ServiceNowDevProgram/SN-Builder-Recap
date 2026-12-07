@@ -159,7 +159,7 @@ function chrome(ctx: Ctx, input: CardInput, width: number, height: number, accen
     brackets(ctx, width, height, accent)
     text(ctx, `// BUILDER RECAP ${input.year}`, pad, 112, `400 ${type.micro}px ${fonts.mono}`, accent)
     text(ctx, `[ ${input.type.toUpperCase()} ]`, width - pad, 112, `400 ${type.micro}px ${fonts.mono}`, palette.muted, 'right')
-    text(ctx, input.activityBucket ? `${input.year} // ${input.activityBucket} RECORD-DAYS` : `${input.year}`, pad, height - 96, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
+    text(ctx, input.activityBucket ? `${input.year} // ${input.activityBucket} RECORDS, COUNTED PER DAY` : `${input.year}`, pad, height - 96, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
     if (input.twinCode) {
         text(ctx, input.twinCode, width - pad, height - 96, `700 ${type.label}px ${fonts.mono}`, palette.lilac, 'right')
         barcode(ctx, input.twinCode, width - pad - 300, height - 84, 300, 22, withAlpha(palette.lilac, 0.8))
@@ -277,7 +277,7 @@ function content(input: CardInput): Content | null {
         case 'intro':
             return { kicker: 'A YEAR OF BUILDING, PLAYED BACK', headline: { value: `BUILDER RECAP ${input.year}`, color: palette.acid }, lines: [{ text: 'Built from what this instance recorded about your work.' }, { text: 'It stays on this instance unless you choose to share.', color: palette.lilac }], poses: ['wave', 'celebrate', 'run'] }
         case 'summary': {
-            const lines: Line[] = [{ text: 'One record touched on one day counts once.', small: true, color: palette.muted }, { text: `Top genre: ${topGenre.label}` }, { text: `Home turf: ${placeLabel(assembled.topPlace)}` }]
+            const lines: Line[] = [{ text: 'A record-day is one record you touched on one day. Ten saves of it that day still count once.', small: true, color: palette.muted }, { text: `Top genre: ${topGenre.label}` }, { text: `Home turf: ${placeLabel(assembled.topPlace)}` }]
             return { kicker: `IN ${input.year} YOU WORKED ON`, big: { value: input.recordDays.toLocaleString('en-US'), color: palette.acid, unit: 'RECORD-DAYS' }, lines, poses: ['laptop', 'run', 'celebrate'] }
         }
         case 'genre':

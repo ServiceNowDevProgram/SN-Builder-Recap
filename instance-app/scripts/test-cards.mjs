@@ -27,7 +27,7 @@ const load = (name) => import(pathToFileURL(path.join(outDir, name)).href)
 const { createCanvas, loadImage } = require('@napi-rs/canvas')
 const robotModule = await load('cards/robot.js')
 const robotImages = {}
-for (const file of fs.readdirSync(path.join(clientDir, 'robot'))) robotImages[file.replace('.webp', '')] = await loadImage(path.join(clientDir, 'robot', file))
+for (const file of fs.readdirSync(path.join(clientDir, 'robot')).filter((name) => name.endsWith('.webp'))) robotImages[file.replace('.webp', '')] = await loadImage(path.join(clientDir, 'robot', file))
 const robots = robotModule.createRobotAssets(robotImages, (w, h) => createCanvas(w, h))
 const render = await load('cards/render.js')
 const postText = await load('cards/post-text.js')
