@@ -1,0 +1,53 @@
+# Builder Recap Worker. No CORS, no logging, no observability: see NOTES.md.
+# Wrangler does not inherit vars, bindings or observability into environments,
+# so every environment repeats them.
+
+name = "builder-recap"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[observability]
+enabled = false
+
+[env.dev]
+name = "builder-recap-dev"
+workers_dev = true
+
+[env.dev.observability]
+enabled = false
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "builder-recap-dev"
+database_id = "REPLACE_WITH_DATABASE_ID"
+migrations_dir = "migrations"
+
+[env.dev.vars]
+TWINSIES_MIN_SIMILARITY_PERCENT = "75"
+TWINSIES_MIN_POOL_SIZE = "50"
+CROWD_MIN_POOL_SIZE = "50"
+CROWD_MIN_GENRE_SIZE = "10"
+CONSTELLATION_MAX_NODES = "50"
+AUTH_REQUESTS_PER_HOUR = "30"
+
+[env.prod]
+name = "builder-recap"
+workers_dev = true
+
+[env.prod.observability]
+enabled = false
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "builder-recap"
+database_id = "REPLACE_WITH_DATABASE_ID"
+migrations_dir = "migrations"
+
+[env.prod.vars]
+TWINSIES_MIN_SIMILARITY_PERCENT = "75"
+TWINSIES_MIN_POOL_SIZE = "50"
+CROWD_MIN_POOL_SIZE = "50"
+CROWD_MIN_GENRE_SIZE = "10"
+CONSTELLATION_MAX_NODES = "50"
+AUTH_REQUESTS_PER_HOUR = "30"
