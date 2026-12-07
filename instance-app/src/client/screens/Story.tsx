@@ -113,8 +113,10 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
     }
     const variant = color
     const playButton = (
-        <button className="playpause" onClick={toggleAutoplay} aria-pressed={autoplay} aria-label={autoplay ? 'Pause auto-play' : 'Resume auto-play'} title={autoplay ? 'Pause auto-play' : 'Resume auto-play'}>
-            <span aria-hidden="true">{autoplay ? '\u275A\u275A' : '\u25B6'}</span> {autoplay ? 'Pause' : 'Play'}
+        <button className="autoplay-switch" role="switch" aria-checked={autoplay} onClick={toggleAutoplay} title="Advance slides automatically">
+            <span className="switch-label">Autoplay</span>
+            <span className="switch-track" aria-hidden="true"><i /></span>
+            <span className="switch-state">{autoplay ? 'ON' : 'OFF'}</span>
         </button>
     )
     const cardInput = slide.card ? buildCardInput(run, slide.card, constellation, variant) : null

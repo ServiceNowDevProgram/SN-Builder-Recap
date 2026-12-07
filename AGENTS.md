@@ -57,3 +57,7 @@ Run every suite that your change can affect before you commit, and look at card 
 - A new Worker env var needs adding to `wrangler.toml`, `worker/env.d.ts`, `worker/vitest.config.ts` and `src/config.ts`, plus your gitignored `wrangler.local.toml`, or the deployed Worker will throw on startup.
 - Changes to a locked decision (sharing is opt-in, Twinsies rule, constellation rules, genres) need a note in `docs/DECISIONS.md`.
 - The robot character and its images are owned by ServiceNow, Inc. and are not MIT-licensed (see `NOTICE.md`). Do not relicense, rebrand or add new robot art that implies otherwise.
+
+## Releases
+
+Most people cannot use the SDK, so the GitHub release is how the app is installed. Whenever a change reaches the instance app, the contract or the Worker URL, refresh the release in the same session: `WORKER_URL=<prod worker url> FORBIDDEN_PATTERN='<dev worker and instance names>' scripts/release.sh`. It builds against the production Worker, packs the update set and uploads it to the release for the current package version. Bump the version in `instance-app/package.json` for a new release. Never ship a build that points at a dev Worker.
