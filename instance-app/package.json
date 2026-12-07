@@ -14,7 +14,7 @@
         "dev": "now-sdk run dev",
         "sync-contract": "node scripts/sync-contract.mjs",
         "prebuild": "npm run sync-contract && node scripts/write-endpoint.mjs",
-        "test": "npm run sync-contract && node --test src/server/test/",
+        "test": "npm run sync-contract && node --test src/server/test/ && node --test scripts/test-cards.mjs",
         "pack": "now-sdk pack"
     },
     "devDependencies": {

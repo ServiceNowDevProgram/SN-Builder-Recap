@@ -25,6 +25,10 @@ declare global {
                         table: 'sys_security_acl'
                         id: 'b2adffc6844d48588cb385fb9d1e1897'
                     }
+                    'app.css': {
+                        table: 'sys_ux_theme_asset'
+                        id: '87e42cb38ced4be2aa6b013ac1bac002'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: '36e0a4ac21fe4be0b7aa9e49611a25e8'
@@ -32,6 +36,30 @@ declare global {
                     'event-run-stage': {
                         table: 'sysevent_register'
                         id: '816ecc9619044745860ebc8aa1f69864'
+                    }
+                    'fonts/jetbrains-mono-latin-400-normal.woff2': {
+                        table: 'sys_ux_theme_asset'
+                        id: '28c0e1ffe39747fca51f51ec8a07c4ab'
+                    }
+                    'fonts/jetbrains-mono-latin-700-normal.woff2': {
+                        table: 'sys_ux_theme_asset'
+                        id: '40afb27506994cc7b62d035de1f23158'
+                    }
+                    'fonts/unbounded-latin-400-normal.woff2': {
+                        table: 'sys_ux_theme_asset'
+                        id: '26730ff8ae2d4023af2ef98ad9879b23'
+                    }
+                    'fonts/unbounded-latin-700-normal.woff2': {
+                        table: 'sys_ux_theme_asset'
+                        id: '8f0ab0ef48b249748a8f539239a6b3e9'
+                    }
+                    'fonts/unbounded-latin-ext-400-normal.woff2': {
+                        table: 'sys_ux_theme_asset'
+                        id: '32207f0fb0614a60b96a2935d76bd232'
+                    }
+                    'fonts/unbounded-latin-ext-700-normal.woff2': {
+                        table: 'sys_ux_theme_asset'
+                        id: '24c5b88ac8774438a5c995a6409d1b13'
                     }
                     'job-purge': {
                         table: 'sysauto_script'
@@ -389,6 +417,7 @@ declare global {
                     {
                         table: 'sn_glider_source_artifact_m2m'
                         id: '2b7b99ab5d0b4bbd811929b2ca3aecc0'
+                        deleted: true
                         key: {
                             application_file: '98a4254a6a6f4004a894a2e04ba9920b'
                             source_artifact: 'ab7c4c1c8e204287a1a559c0b1e59d24'
@@ -532,6 +561,7 @@ declare global {
                     {
                         table: 'sn_glider_source_artifact_m2m'
                         id: '5621a976bdb641fca73cb18e1413287d'
+                        deleted: true
                         key: {
                             application_file: 'db703a76097043e7ac2c5cc88cf2c13e'
                             source_artifact: 'ab7c4c1c8e204287a1a559c0b1e59d24'
@@ -576,6 +606,13 @@ declare global {
                         key: {
                             name: 'x_snc_bldrecap_run'
                             element: 'share_token'
+                        }
+                    },
+                    {
+                        table: 'sys_ux_lib_asset'
+                        id: '74d065d6aa1a4b5b89e7108c4b235d1a'
+                        key: {
+                            name: 'x_snc_bldrecap/vendor-react-dom--55da69dc'
                         }
                     },
                     {
@@ -645,6 +682,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_glider_source_artifact_m2m'
+                        id: '888dfd40a90c446cadaef508d7a96c67'
+                        key: {
+                            application_file: '74d065d6aa1a4b5b89e7108c4b235d1a'
+                            source_artifact: 'ab7c4c1c8e204287a1a559c0b1e59d24'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '914eb8b6b0b54af8abbbfcd8a4a00a6a'
                         key: {
@@ -658,6 +703,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ux_lib_asset'
+                        id: '973e63305d3a4c84bd2f5190b85d81df'
+                        key: {
+                            name: 'x_snc_bldrecap/vendor-react-dom--55da69dc.js.map'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '98363b4860034a7999aa33043c799daa'
                         key: {
@@ -668,6 +720,7 @@ declare global {
                     {
                         table: 'sys_ux_lib_asset'
                         id: '98a4254a6a6f4004a894a2e04ba9920b'
+                        deleted: true
                         key: {
                             name: 'x_snc_bldrecap/vendor-react-dom--7ff6a980.js.map'
                         }
@@ -800,6 +853,7 @@ declare global {
                     {
                         table: 'sys_ux_lib_asset'
                         id: 'db703a76097043e7ac2c5cc88cf2c13e'
+                        deleted: true
                         key: {
                             name: 'x_snc_bldrecap/vendor-react-dom--7ff6a980'
                         }
@@ -848,6 +902,14 @@ declare global {
                             name: 'x_snc_bldrecap_run'
                             element: 'started_at'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sn_glider_source_artifact_m2m'
+                        id: 'ed893f0cfee949afbb0596c571d76189'
+                        key: {
+                            application_file: '973e63305d3a4c84bd2f5190b85d81df'
+                            source_artifact: 'ab7c4c1c8e204287a1a559c0b1e59d24'
                         }
                     },
                     {
