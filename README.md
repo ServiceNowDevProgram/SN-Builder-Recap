@@ -247,6 +247,10 @@ cd instance-app && npm test           # analysis (16) and cards (5)
 
 Issues and pull requests are welcome. Keep to the privacy rules in `CLAUDE.md`: nothing identifying leaves the instance, no syslog, bounded queries, no em dashes. Run all test suites before opening a PR.
 
-## License
+## License and robot art
 
-MIT, see `LICENSE`. The robot character art in `instance-app/src/client/robot/` is generated from a base character supplied by the maintainer. Fonts: Unbounded and JetBrains Mono are bundled under the SIL Open Font License 1.1.
+The code is MIT, see `LICENSE`.
+
+**The robot is not MIT.** The Builder Recap robot character and its images are the property of ServiceNow, Inc. You are welcome to use them with this project, but no other rights are granted. See `NOTICE.md`. A fork under another name should bring its own mascot.
+
+Fonts: Unbounded and JetBrains Mono are bundled under the SIL Open Font License 1.1.
