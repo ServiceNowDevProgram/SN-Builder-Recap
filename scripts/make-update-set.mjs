@@ -22,7 +22,10 @@ const records = wanted.map((entry) => {
     const scopeId = /<sys_scope display_value="[^"]*">([0-9a-f]{32})</.exec(payload)?.[1]
     const action = /<record_update[\s\S]*?<\w+ action="([A-Z_]+)"/.exec(payload)?.[1] || 'INSERT_OR_UPDATE'
     // The instance reads the target table from the record_update attribute. The SDK omits it on records that carry attachments.
-    const withTable = /<record_update table="/.test(payload) ? payload : payload.replace('<record_update>', `<record_update table="${table}">`)
+    // Records must name the app as their package. The SDK installer sets it itself; an update set commit leaves
+    // it at global, and then Scripted REST resolves none of the app's routes.
+    const withPackage = table === 'sys_app' ? payload : payload.replace(/( *)(<sys_scope display_value="([^"]*)">([0-9a-f]{32})<\/sys_scope>)/g, '$1$2\n$1<sys_package display_value="Builder Recap" source="$3">$4</sys_package>')
+    const withTable = /<record_update table="/.test(withPackage) ? withPackage : withPackage.replace('<record_update>', `<record_update table="${table}">`)
     if (!/<record_update table="[^"]+">/.test(withTable)) throw new Error(`No table for ${entry}`)
     if (!table || !name || !scopeId) throw new Error(`Unrecognised record in ${entry}`)
     return { table, name, scopeId, action, payload: withTable }
