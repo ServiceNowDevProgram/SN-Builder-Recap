@@ -6,7 +6,7 @@ import { cardAvailable } from '../cards/render'
 import type { CardType } from '../cards/render'
 import { ConstellationView, MatchDetails, SharePanel } from './Social'
 
-const SLIDE_MS = 7000
+const SLIDE_MS = 14000
 const TICK_MS = 100
 const AUTOPLAY_KEY = 'builderRecap.autoplay'
 
