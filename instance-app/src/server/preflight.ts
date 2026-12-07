@@ -67,16 +67,16 @@ function checkOutbound(): { check: PreflightCheck; schemaCheck: PreflightCheck }
 let queueCreateError = ''
 function createQueue(): boolean {
     try {
-        const queue = new GlideRecord('sysevent_queue')
+        const queue: any = new GlideRecord('sysevent_queue')
         queue.initialize()
-        queue.setValue('queue', QUEUE_NAME)
-        queue.setValue('processing_order', 'sequential')
-        queue.setValue('automatic_processing', true)
-        queue.setValue('poll_interval', '1970-01-01 00:00:05')
-        queue.setValue('job_config', 'jobs_per_node')
-        queue.setValue('job_config_value', 1)
-        queue.setValue('provider', EVENT_PROVIDER_ID)
-        queue.setValue('description', 'Builder Recap stage runner. One stage at a time, kept apart from the default queue.')
+        queue.queue = QUEUE_NAME
+        queue.processing_order = 'sequential'
+        queue.automatic_processing = true
+        queue.poll_interval = '1970-01-01 00:00:05'
+        queue.job_config = 'jobs_per_node'
+        queue.job_config_value = 1
+        queue.provider = EVENT_PROVIDER_ID
+        queue.description = 'Builder Recap stage runner. One stage at a time, kept apart from the default queue.'
         const created = queue.insert()
         if (!created) queueCreateError = String(queue.getLastErrorMessage() || 'insert returned no id')
         return !!created
