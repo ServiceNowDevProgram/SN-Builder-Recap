@@ -25,9 +25,22 @@ declare global {
                         table: 'sys_security_acl'
                         id: 'b2adffc6844d48588cb385fb9d1e1897'
                     }
+                    'app-menu-recap': {
+                        table: 'sys_app_application'
+                        id: 'dc8a934180464709883ea8890494a89b'
+                    }
+                    'app-module-recap': {
+                        table: 'sys_app_module'
+                        id: 'e9ee3831973b4ca2b45eee2c8ff3edfb'
+                    }
+                    'app-r2.css': {
+                        table: 'sys_ux_theme_asset'
+                        id: '5ec55a91e60c45bc9593ed0edddc9df7'
+                    }
                     'app.css': {
                         table: 'sys_ux_theme_asset'
                         id: '87e42cb38ced4be2aa6b013ac1bac002'
+                        deleted: true
                     }
                     bom_json: {
                         table: 'sys_module'
