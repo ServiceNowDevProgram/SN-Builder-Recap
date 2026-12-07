@@ -9,9 +9,12 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "migrate:local": "wrangler d1 migrations apply DB --env dev --local",
-    "deploy:dev": "wrangler deploy --env dev",
-    "deploy:prod": "wrangler deploy --env prod",
-    "seed": "node scripts/seed.ts"
+    "deploy:dev": "wrangler deploy --env dev -c wrangler.local.toml",
+    "deploy:prod": "wrangler deploy --env prod -c wrangler.local.toml",
+    "seed": "node scripts/seed.ts",
+    "migrate:dev": "wrangler d1 migrations apply DB --env dev --remote -c wrangler.local.toml",
+    "migrate:prod": "wrangler d1 migrations apply DB --env prod --remote -c wrangler.local.toml",
+    "config:local": "node scripts/make-local-config.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.10.3",

@@ -4,58 +4,450 @@
     "januaryUsesPreviousYear": true
   },
   "genres": [
-    { "id": "br_metal", "label": "Business Rule Metal", "codeWord": "METAL", "classes": ["sys_script"], "prefixes": [] },
-    { "id": "si_jazz", "label": "Script Include Jazz", "codeWord": "JAZZ", "classes": ["sys_script_include", "sys_module"], "prefixes": [] },
-    { "id": "cs_pop", "label": "Client Script Pop", "codeWord": "POP", "classes": ["sys_script_client", "catalog_script_client"], "prefixes": [] },
-    { "id": "uip_easy", "label": "UI Policy Easy Listening", "codeWord": "EASY", "classes": ["sys_ui_policy", "sys_ui_policy_action", "catalog_ui_policy", "catalog_ui_policy_action", "sys_data_policy2", "sys_data_policy_rule"], "prefixes": [] },
-    { "id": "flow_fi", "label": "Flow-fi", "codeWord": "FLOWFI", "classes": ["sys_hub_flow", "sys_hub_flow_snapshot", "sys_hub_action_type_definition", "sys_hub_action_type_snapshot", "sys_hub_action_instance", "sys_hub_flow_logic", "sys_hub_sub_flow_instance", "sys_hub_trigger_instance", "sys_hub_step_instance", "sys_hub_flow_input", "sys_hub_flow_output", "sys_hub_flow_variable", "sys_variable_value"], "prefixes": ["sys_hub_"] },
-    { "id": "catalog_country", "label": "Catalog Country", "codeWord": "COUNTRY", "classes": ["sc_cat_item", "sc_cat_item_producer", "item_option_new", "item_option_new_set", "question_choice"], "prefixes": [] },
-    { "id": "portal_indie", "label": "Portal Indie", "codeWord": "INDIE", "classes": ["sp_widget", "sp_page", "sp_angular_provider", "sp_instance", "sp_column", "sp_row", "sp_container", "sp_portal", "sp_theme", "sp_css"], "prefixes": ["sp_"] },
-    { "id": "integration_dubstep", "label": "Integration Dubstep", "codeWord": "DUBSTEP", "classes": ["sys_rest_message", "sys_rest_message_fn", "sys_ws_definition", "sys_ws_operation", "sys_transform_map", "sys_transform_entry", "sys_transform_script", "sys_data_source", "sys_alias"], "prefixes": [] },
-    { "id": "acl_hardcore", "label": "ACL Hardcore", "codeWord": "HARDCORE", "classes": ["sys_security_acl", "sys_security_acl_role"], "prefixes": [] },
-    { "id": "atf_classical", "label": "ATF Classical", "codeWord": "CLASSICAL", "classes": ["sys_atf_test", "sys_atf_step", "sys_atf_test_suite"], "prefixes": ["sys_atf_"] },
-    { "id": "ui_punk", "label": "UI Punk", "codeWord": "PUNK", "classes": ["sys_ui_action", "sys_ui_page", "sys_ui_macro", "sys_ui_section", "sys_ui_element", "sys_ui_form", "sys_ui_form_section", "sys_ui_list", "sys_ui_list_element", "sys_ui_related_list", "sys_ui_related_list_entry", "sys_ui_view", "sys_ui_action_role", "sys_app_module", "sys_app_application", "sys_ux_lib_asset"], "prefixes": [] },
-    { "id": "uib_techno", "label": "UI Builder Techno", "codeWord": "TECHNO", "classes": ["sys_ux_macroponent", "sys_ux_page_registry", "sys_ux_screen", "sys_ux_screen_type", "sys_ux_app_route", "sys_ux_app_config", "sys_ux_client_script", "sys_ux_data_broker_transform", "sys_ux_page_property", "sys_ux_list", "sys_ux_list_category", "sys_ux_theme_asset"], "prefixes": ["sys_ux_"] },
-    { "id": "ai_hyperpop", "label": "AI Agent Hyperpop", "codeWord": "HYPERPOP", "classes": ["sn_aia_agent", "sn_aia_usecase", "sn_aia_tool", "sn_aia_agent_tool_m2m", "sn_aia_trigger_configuration", "sn_aia_team", "sn_aia_agent_skill", "sn_nowassist_skill_config", "sys_generative_ai_config", "sys_generative_ai_prompt_config"], "prefixes": ["sn_aia_", "sn_nowassist_skill_", "sys_generative_ai_"] },
-    { "id": "decision_prog", "label": "Decision Prog Rock", "codeWord": "PROG", "classes": ["sys_decision", "sys_decision_question", "sys_decision_input", "sys_pd_process_definition", "sys_pd_lane", "sys_pd_activity", "sys_pd_trigger_instance"], "prefixes": ["sys_pd_"] },
-    { "id": "schema_drone", "label": "Schema Drone", "codeWord": "DRONE", "classes": ["sys_db_object", "sys_dictionary", "sys_dictionary_override", "sys_documentation", "sys_choice", "sys_choice_set"], "prefixes": [] },
-    { "id": "event_synthwave", "label": "Notification Synthwave", "codeWord": "SYNTH", "classes": ["sysevent_email_action", "sysevent_email_template", "sysevent_script_action", "sysevent_register"], "prefixes": [] },
-    { "id": "job_ambient", "label": "Scheduled Job Ambient", "codeWord": "AMBIENT", "classes": ["sysauto_script"], "prefixes": [] },
-    { "id": "experimental", "label": "Experimental", "codeWord": "EXPERIMENTAL", "classes": ["sys_script_fix", "sys_script_email", "sys_script_vtable", "sys_cs_topic"], "prefixes": [] }
+    {
+      "id": "br_metal",
+      "label": "Business Rule Metal",
+      "codeWord": "METAL",
+      "classes": [
+        "sys_script"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "si_jazz",
+      "label": "Script Include Jazz",
+      "codeWord": "JAZZ",
+      "classes": [
+        "sys_script_include",
+        "sys_module"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "cs_pop",
+      "label": "Client Script Pop",
+      "codeWord": "POP",
+      "classes": [
+        "sys_script_client",
+        "catalog_script_client"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "uip_easy",
+      "label": "UI Policy Easy Listening",
+      "codeWord": "EASY",
+      "classes": [
+        "sys_ui_policy",
+        "sys_ui_policy_action",
+        "catalog_ui_policy",
+        "catalog_ui_policy_action",
+        "sys_data_policy2",
+        "sys_data_policy_rule"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "flow_fi",
+      "label": "Flow-fi",
+      "codeWord": "FLOWFI",
+      "classes": [
+        "sys_hub_flow",
+        "sys_hub_flow_snapshot",
+        "sys_hub_action_type_definition",
+        "sys_hub_action_type_snapshot",
+        "sys_hub_action_instance",
+        "sys_hub_flow_logic",
+        "sys_hub_sub_flow_instance",
+        "sys_hub_trigger_instance",
+        "sys_hub_step_instance",
+        "sys_hub_flow_input",
+        "sys_hub_flow_output",
+        "sys_hub_flow_variable",
+        "sys_variable_value"
+      ],
+      "prefixes": [
+        "sys_hub_"
+      ]
+    },
+    {
+      "id": "catalog_country",
+      "label": "Catalog Country",
+      "codeWord": "COUNTRY",
+      "classes": [
+        "sc_cat_item",
+        "sc_cat_item_producer",
+        "item_option_new",
+        "item_option_new_set",
+        "question_choice"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "portal_indie",
+      "label": "Portal Indie",
+      "codeWord": "INDIE",
+      "classes": [
+        "sp_widget",
+        "sp_page",
+        "sp_angular_provider",
+        "sp_instance",
+        "sp_column",
+        "sp_row",
+        "sp_container",
+        "sp_portal",
+        "sp_theme",
+        "sp_css"
+      ],
+      "prefixes": [
+        "sp_"
+      ]
+    },
+    {
+      "id": "integration_dubstep",
+      "label": "Integration Dubstep",
+      "codeWord": "DUBSTEP",
+      "classes": [
+        "sys_rest_message",
+        "sys_rest_message_fn",
+        "sys_ws_definition",
+        "sys_ws_operation",
+        "sys_transform_map",
+        "sys_transform_entry",
+        "sys_transform_script",
+        "sys_data_source",
+        "sys_alias"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "acl_hardcore",
+      "label": "ACL Hardcore",
+      "codeWord": "HARDCORE",
+      "classes": [
+        "sys_security_acl",
+        "sys_security_acl_role"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "atf_classical",
+      "label": "ATF Classical",
+      "codeWord": "CLASSICAL",
+      "classes": [
+        "sys_atf_test",
+        "sys_atf_step",
+        "sys_atf_test_suite"
+      ],
+      "prefixes": [
+        "sys_atf_"
+      ]
+    },
+    {
+      "id": "ui_punk",
+      "label": "UI Punk",
+      "codeWord": "PUNK",
+      "classes": [
+        "sys_ui_action",
+        "sys_ui_page",
+        "sys_ui_macro",
+        "sys_ui_section",
+        "sys_ui_element",
+        "sys_ui_form",
+        "sys_ui_form_section",
+        "sys_ui_list",
+        "sys_ui_list_element",
+        "sys_ui_related_list",
+        "sys_ui_related_list_entry",
+        "sys_ui_view",
+        "sys_ui_action_role",
+        "sys_app_module",
+        "sys_app_application",
+        "sys_ux_lib_asset"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "uib_techno",
+      "label": "UI Builder Techno",
+      "codeWord": "TECHNO",
+      "classes": [
+        "sys_ux_macroponent",
+        "sys_ux_page_registry",
+        "sys_ux_screen",
+        "sys_ux_screen_type",
+        "sys_ux_app_route",
+        "sys_ux_app_config",
+        "sys_ux_client_script",
+        "sys_ux_data_broker_transform",
+        "sys_ux_page_property",
+        "sys_ux_list",
+        "sys_ux_list_category",
+        "sys_ux_theme_asset"
+      ],
+      "prefixes": [
+        "sys_ux_"
+      ]
+    },
+    {
+      "id": "ai_hyperpop",
+      "label": "AI Agent Hyperpop",
+      "codeWord": "HYPERPOP",
+      "classes": [
+        "sn_aia_agent",
+        "sn_aia_usecase",
+        "sn_aia_tool",
+        "sn_aia_agent_tool_m2m",
+        "sn_aia_trigger_configuration",
+        "sn_aia_team",
+        "sn_aia_agent_skill",
+        "sn_nowassist_skill_config",
+        "sys_generative_ai_config",
+        "sys_generative_ai_prompt_config"
+      ],
+      "prefixes": [
+        "sn_aia_",
+        "sn_nowassist_skill_",
+        "sys_generative_ai_"
+      ]
+    },
+    {
+      "id": "decision_prog",
+      "label": "Decision Prog Rock",
+      "codeWord": "PROG",
+      "classes": [
+        "sys_decision",
+        "sys_decision_question",
+        "sys_decision_input",
+        "sys_pd_process_definition",
+        "sys_pd_lane",
+        "sys_pd_activity",
+        "sys_pd_trigger_instance"
+      ],
+      "prefixes": [
+        "sys_pd_"
+      ]
+    },
+    {
+      "id": "schema_drone",
+      "label": "Schema Drone",
+      "codeWord": "DRONE",
+      "classes": [
+        "sys_db_object",
+        "sys_dictionary",
+        "sys_dictionary_override",
+        "sys_documentation",
+        "sys_choice",
+        "sys_choice_set"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "event_synthwave",
+      "label": "Notification Synthwave",
+      "codeWord": "SYNTH",
+      "classes": [
+        "sysevent_email_action",
+        "sysevent_email_template",
+        "sysevent_script_action",
+        "sysevent_register"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "job_ambient",
+      "label": "Scheduled Job Ambient",
+      "codeWord": "AMBIENT",
+      "classes": [
+        "sysauto_script"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "experimental",
+      "label": "Experimental",
+      "codeWord": "EXPERIMENTAL",
+      "classes": [
+        "sys_script_fix",
+        "sys_script_email",
+        "sys_script_vtable",
+        "sys_cs_topic"
+      ],
+      "prefixes": []
+    }
   ],
   "ignored": {
-    "classes": ["sys_scope_privilege", "sys_user_preference", "sys_user_list"],
-    "prefixes": ["mb_", "ua_"]
+    "classes": [
+      "sys_scope_privilege",
+      "sys_user_preference",
+      "sys_user_list",
+      "sys_metadata_delete"
+    ],
+    "prefixes": [
+      "mb_",
+      "ua_"
+    ]
   },
   "genreFamilies": {
-    "lowCode": ["uip_easy", "flow_fi", "catalog_country", "uib_techno", "ai_hyperpop", "decision_prog"],
-    "proCode": ["br_metal", "si_jazz", "cs_pop", "portal_indie", "integration_dubstep"]
+    "lowCode": [
+      "uip_easy",
+      "flow_fi",
+      "catalog_country",
+      "uib_techno",
+      "ai_hyperpop",
+      "decision_prog"
+    ],
+    "proCode": [
+      "br_metal",
+      "si_jazz",
+      "cs_pop",
+      "portal_indie",
+      "integration_dubstep"
+    ]
   },
   "places": [
-    { "id": "global_citizen", "label": "Global Citizen", "rule": "scope is global (an empty scope counts as global)", "equals": ["global"], "startsWith": [] },
-    { "id": "custom_builder", "label": "Custom App Builder", "rule": "scope starts with x_", "equals": [], "startsWith": ["x_"] },
-    { "id": "hr", "label": "HR Realm", "rule": "scope starts with sn_hr_", "equals": [], "startsWith": ["sn_hr_"] },
-    { "id": "csm", "label": "Customer Service District", "rule": "scope starts with sn_customerservice", "equals": [], "startsWith": ["sn_customerservice"] },
-    { "id": "security", "label": "SecOps Underground", "rule": "scope starts with sn_si or sn_sec", "equals": [], "startsWith": ["sn_si", "sn_sec"] },
-    { "id": "grc", "label": "GRC Vault", "rule": "scope starts with sn_grc, sn_compliance or sn_risk", "equals": [], "startsWith": ["sn_grc", "sn_compliance", "sn_risk"] },
-    { "id": "platform_tinkerer", "label": "Platform Tinkerer", "rule": "any other scope starting with sn_", "equals": [], "startsWith": ["sn_"] },
-    { "id": "other", "label": "Elsewhere", "rule": "anything else", "equals": [], "startsWith": [] }
+    {
+      "id": "global_citizen",
+      "label": "Global Citizen",
+      "rule": "scope is global (an empty scope counts as global)",
+      "equals": [
+        "global"
+      ],
+      "startsWith": []
+    },
+    {
+      "id": "custom_builder",
+      "label": "Custom App Builder",
+      "rule": "scope starts with x_",
+      "equals": [],
+      "startsWith": [
+        "x_"
+      ]
+    },
+    {
+      "id": "hr",
+      "label": "HR Realm",
+      "rule": "scope starts with sn_hr_",
+      "equals": [],
+      "startsWith": [
+        "sn_hr_"
+      ]
+    },
+    {
+      "id": "csm",
+      "label": "Customer Service District",
+      "rule": "scope starts with sn_customerservice",
+      "equals": [],
+      "startsWith": [
+        "sn_customerservice"
+      ]
+    },
+    {
+      "id": "security",
+      "label": "SecOps Underground",
+      "rule": "scope starts with sn_si or sn_sec",
+      "equals": [],
+      "startsWith": [
+        "sn_si",
+        "sn_sec"
+      ]
+    },
+    {
+      "id": "grc",
+      "label": "GRC Vault",
+      "rule": "scope starts with sn_grc, sn_compliance or sn_risk",
+      "equals": [],
+      "startsWith": [
+        "sn_grc",
+        "sn_compliance",
+        "sn_risk"
+      ]
+    },
+    {
+      "id": "platform_tinkerer",
+      "label": "Platform Tinkerer",
+      "rule": "any other scope starting with sn_",
+      "equals": [],
+      "startsWith": [
+        "sn_"
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Elsewhere",
+      "rule": "anything else",
+      "equals": [],
+      "startsWith": []
+    }
   ],
   "hourBuckets": [
-    { "id": "00-04", "from": 0, "to": 4 },
-    { "id": "04-08", "from": 4, "to": 8 },
-    { "id": "08-12", "from": 8, "to": 12 },
-    { "id": "12-16", "from": 12, "to": 16 },
-    { "id": "16-20", "from": 16, "to": 20 },
-    { "id": "20-24", "from": 20, "to": 24 }
+    {
+      "id": "00-04",
+      "from": 0,
+      "to": 4
+    },
+    {
+      "id": "04-08",
+      "from": 4,
+      "to": 8
+    },
+    {
+      "id": "08-12",
+      "from": 8,
+      "to": 12
+    },
+    {
+      "id": "12-16",
+      "from": 12,
+      "to": 16
+    },
+    {
+      "id": "16-20",
+      "from": 16,
+      "to": 20
+    },
+    {
+      "id": "20-24",
+      "from": 20,
+      "to": 24
+    }
   ],
-  "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-  "vectorWeights": { "build": 0.5, "place": 0.2, "hours": 0.15, "weekdays": 0.15 },
+  "weekdays": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+  ],
+  "vectorWeights": {
+    "build": 0.5,
+    "place": 0.2,
+    "hours": 0.15,
+    "weekdays": 0.15
+  },
   "activityBuckets": [
-    { "id": "20-99", "min": 20, "max": 99 },
-    { "id": "100-499", "min": 100, "max": 499 },
-    { "id": "500-1999", "min": 500, "max": 1999 },
-    { "id": "2000+", "min": 2000, "max": null }
+    {
+      "id": "20-99",
+      "min": 20,
+      "max": 99
+    },
+    {
+      "id": "100-499",
+      "min": 100,
+      "max": 499
+    },
+    {
+      "id": "500-1999",
+      "min": 500,
+      "max": 1999
+    },
+    {
+      "id": "2000+",
+      "min": 2000,
+      "max": null
+    }
   ],
   "sumTolerance": 0.01
 }

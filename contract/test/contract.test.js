@@ -132,7 +132,7 @@ test('classifier: longest prefix wins', () => {
 });
 
 test('classifier: ignored classes are dropped', () => {
-  ['sys_scope_privilege_aaaa1111', 'mb_dashboard_stats_aaaa1111', 'sys_user_preference_aaaa1111', 'sys_user_list_aaaa1111', 'ua_aaaa1111'].forEach((name) =>
+  ['sys_scope_privilege_aaaa1111', 'mb_dashboard_stats_aaaa1111', 'sys_user_preference_aaaa1111', 'sys_user_list_aaaa1111', 'sys_metadata_delete', 'ua_aaaa1111'].forEach((name) =>
     assert.equal(classifier.classifyName(name), null, name)
   );
   assert.equal(classifier.classifyName('sys_user_group_aaaa1111'), 'experimental');

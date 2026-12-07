@@ -10,3 +10,4 @@ target/
 .now-sdk/
 *.log
 instance-app/src/contract/
+wrangler.local.toml
