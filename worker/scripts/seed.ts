@@ -117,7 +117,7 @@ async function main(): Promise<void> {
   if (args.has('dry-run')) return;
 
   const mode = args.has('remote') ? '--remote' : '--local';
-  const result = spawnSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--env', 'dev', mode, '--file', outputPath], {
+  const result = spawnSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--env', 'dev', mode, '-c', 'wrangler.local.toml', '--file', outputPath], {
     cwd: root,
     stdio: 'inherit'
   });
