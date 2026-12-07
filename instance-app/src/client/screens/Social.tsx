@@ -136,9 +136,9 @@ export function ConstellationView({ constellation, tribe }: { constellation: Con
     const picked = layout.nodes.find((node) => node.id === selected)
     return (
         <div>
-            <p>{small ? `A cluster of ${constellation.nodes.length}, so far. It grows when someone's closest match is you or them, and the more builders share, the more this fills in.` : 'Everyone points to their closest match. Follow the arrows and every group ends in a pair.'}</p>
+            <p>{small ? `A cluster of ${constellation.nodes.length}, so far. It grows when someone's closest match is you or them, and the more builders share, the more this fills in.` : 'Solid lines point to a closest match, faint lines to the next closest. Every group is built around a pair.'}</p>
             <svg className="graph" viewBox={`0 0 800 ${small ? 320 : 600}`} role="img" aria-label={`Constellation of ${constellation.nodes.length} builders`}>
-                {layout.edges.map((edge, index) => <line key={index} x1={edge.from.x} y1={edge.from.y} x2={edge.to.x} y2={edge.to.y} stroke={edge.type === 'twinsies' ? palette.acid : palette.violet} strokeWidth={edge.type === 'twinsies' ? 4 : 1.5} strokeOpacity={0.8} />)}
+                {layout.edges.map((edge, index) => <line key={index} x1={edge.from.x} y1={edge.from.y} x2={edge.to.x} y2={edge.to.y} stroke={edge.type === 'twinsies' ? palette.acid : palette.violet} strokeWidth={edge.type === 'twinsies' ? 4 : edge.type === 'near' ? 1 : 2} strokeOpacity={edge.type === 'near' ? 0.35 : 0.85} />)}
                 {layout.nodes.map((node) => (
                     <g key={node.id} tabIndex={0} onClick={() => setSelected(node.id)} onKeyDown={(event) => { if (event.key === 'Enter') setSelected(node.id) }} style={{ cursor: 'pointer' }}>
                         {node.isYou && <circle cx={node.x} cy={node.y} r={small ? 38 : 17} fill="none" stroke={palette.text} strokeWidth={2} />}

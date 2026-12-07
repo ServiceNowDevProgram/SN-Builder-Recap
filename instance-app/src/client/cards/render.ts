@@ -208,8 +208,8 @@ function drawConstellation(ctx: Ctx, input: CardInput, x: number, y: number, wid
     const layout = layoutConstellation(input.constellation, width, height)
     const small = input.constellation.nodes.length <= SMALL_CLUSTER
     layout.edges.forEach((edge) => {
-        ctx.strokeStyle = edge.type === 'twinsies' ? palette.acid : withAlpha(palette.lilac, 0.5)
-        ctx.lineWidth = edge.type === 'twinsies' ? 6 : 2.5
+        ctx.strokeStyle = edge.type === 'twinsies' ? palette.acid : withAlpha(palette.lilac, edge.type === 'near' ? 0.22 : 0.55)
+        ctx.lineWidth = edge.type === 'twinsies' ? 6 : edge.type === 'near' ? 1.5 : 2.5
         ctx.beginPath()
         ctx.moveTo(x + edge.from.x, y + edge.from.y)
         ctx.lineTo(x + edge.to.x, y + edge.to.y)

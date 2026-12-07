@@ -165,15 +165,17 @@ The `constellation` object:
   ],
   "edges": [
     { "from": "n1", "to": "n2", "type": "closest" },
+    { "from": "n2", "to": "n3", "type": "near" },
     { "from": "n2", "to": "n1", "type": "twinsies" }
   ]
 }
 ```
 
-- **The cluster:** all people connected to the caller through closest-match links, followed in either direction.
+- **The cluster:** all people connected to the caller through closest-match links, followed in either direction, plus a neighbourhood of looser links. Each person in the cluster also points at their next closest people (`constellationNearLinks`, default 2), and this repeats `constellationNearDepth` times (default 2). The closest-match chains and Twinsies anchors are unchanged; the looser links only add people and `near` edges.
 - **Truncation:** collected breadth-first from the caller and capped at `constellationMaxNodes`, a Worker config value defaulting to 50. `truncated` is true when the cap was hit.
 - **Edges:**
   - A `closest` edge points from a person to their closest match.
+  - A `near` edge points from a person to one of their 2nd to Nth closest people. It is drawn faint and carries no similarity or rank.
   - A `twinsies` edge is drawn for every locked pair inside the cluster, even if the pair is no longer mutual closest.
 - **Node ids:** opaque and freshly generated per response, so hidden nodes can't be correlated across requests.
 - **Hidden nodes:** `twinCode` is null when that person opted out. The caller's own node always includes their code.

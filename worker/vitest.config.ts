@@ -17,6 +17,8 @@ export default defineConfig(async () => {
             CROWD_MIN_POOL_SIZE: '50',
             CROWD_MIN_GENRE_SIZE: '10',
             CONSTELLATION_MAX_NODES: '50',
+            CONSTELLATION_NEAR_LINKS: '0',
+            CONSTELLATION_NEAR_DEPTH: '0',
             AUTH_REQUESTS_PER_HOUR: '30'
           }
         }

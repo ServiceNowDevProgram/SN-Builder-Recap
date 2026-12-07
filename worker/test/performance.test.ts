@@ -59,7 +59,7 @@ describe(`performance at ${ROWS} rows`, () => {
     const matchResult = await call('GET', `/v1/submissions/${last!.twinCode}/match`, { token: last!.token });
     const matchMs = performance.now() - started;
 
-    const wide = envWith({ CONSTELLATION_MAX_NODES: '50' });
+    const wide = envWith({ CONSTELLATION_MAX_NODES: '50', CONSTELLATION_NEAR_LINKS: '2', CONSTELLATION_NEAR_DEPTH: '2' });
     const constellationTimes: number[] = [];
     let size = 0;
     for (let run = 0; run < 5; run += 1) {

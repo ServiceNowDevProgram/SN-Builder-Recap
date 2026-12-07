@@ -106,7 +106,7 @@ export interface ConstellationNode {
 export interface ConstellationEdge {
     from: string
     to: string
-    type: 'closest' | 'twinsies'
+    type: 'closest' | 'near' | 'twinsies'
 }
 export interface Constellation {
     size: number

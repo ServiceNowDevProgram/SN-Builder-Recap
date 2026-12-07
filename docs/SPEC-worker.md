@@ -55,6 +55,8 @@ The raw payload is **not stored**. It's validated, turned into `build_json`, `ve
 | `CROWD_MIN_POOL_SIZE` | 50 | Pool size before crowd comparison is returned |
 | `CROWD_MIN_GENRE_SIZE` | 10 | People with the same top genre, caller included |
 | `CONSTELLATION_MAX_NODES` | 50 | Constellation cap |
+| `CONSTELLATION_NEAR_LINKS` | 2 | Extra next-closest people each cluster member links to (0 turns looser links off) |
+| `CONSTELLATION_NEAR_DEPTH` | 2 | How many rounds the looser links expand the cluster |
 | `AUTH_REQUESTS_PER_HOUR` | 30 | Per twin code rate limit |
 
 ## 4. Endpoints

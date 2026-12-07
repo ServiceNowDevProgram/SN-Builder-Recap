@@ -1,6 +1,7 @@
 import type { Config } from './config.ts';
+import { cosine } from './contract.ts';
 import { randomNodeId, shuffle } from './random.ts';
-import { chunk, placeholders, type SubmissionRow } from './store.ts';
+import { chunk, loadPool, placeholders, type SubmissionRow } from './store.ts';
 
 interface GraphRow {
   twin_code: string;
@@ -16,7 +17,7 @@ export interface Constellation {
   size: number;
   truncated: boolean;
   nodes: { id: string; twinCode: string | null; topBuildGenre: string; isYou: boolean }[];
-  edges: { from: string; to: string; type: 'closest' | 'twinsies' }[];
+  edges: { from: string; to: string; type: 'closest' | 'near' | 'twinsies' }[];
 }
 
 async function fetchRows(
@@ -82,6 +83,42 @@ export async function buildConstellation(db: D1Database, config: Config, caller:
     frontier = next;
   }
 
+  // Looser links: each person in the cluster also points at their next closest people. This grows the
+  // cluster into a neighbourhood while the closest-match chains and Twinsies anchors stay as they are.
+  const nearPairs: [string, string][] = [];
+  if (config.constellationNearLinks > 0 && config.constellationNearDepth > 0) {
+    const pool = await loadPool(db, caller.year);
+    let layer = [...visited.keys()];
+    for (let depth = 0; depth < config.constellationNearDepth && layer.length > 0; depth += 1) {
+      const added: string[] = [];
+      for (const code of layer) {
+        const subject = pool.get(code);
+        if (!subject) continue;
+        const ranked = [...pool.values()]
+          .filter((candidate) => candidate.twinCode !== code)
+          .map((candidate) => ({ candidate, similarity: cosine(subject.vector, candidate.vector) }))
+          .sort((left, right) => right.similarity - left.similarity || left.candidate.createdAt.localeCompare(right.candidate.createdAt) || left.candidate.twinCode.localeCompare(right.candidate.twinCode))
+          .slice(0, 1 + config.constellationNearLinks);
+        for (const { candidate } of ranked) {
+          if (candidate.twinCode === subject.closestCode) continue;
+          if (!visited.has(candidate.twinCode)) {
+            if (visited.size >= maxNodes) {
+              truncated = true;
+              continue;
+            }
+            visited.set(candidate.twinCode, null as unknown as GraphRow);
+            added.push(candidate.twinCode);
+          }
+          nearPairs.push([code, candidate.twinCode]);
+        }
+      }
+      layer = added;
+    }
+    const missing = [...visited.entries()].filter(([, row]) => row === null).map(([code]) => code);
+    for (const row of await fetchRows(db, 'twin_code', missing)) visited.set(row.twin_code, row);
+    for (const [code, row] of [...visited.entries()]) if (row === null) visited.delete(code);
+  }
+
   const idByCode = new Map<string, string>();
   for (const code of visited.keys()) idByCode.set(code, randomNodeId());
 
@@ -107,6 +144,15 @@ export async function buildConstellation(db: D1Database, config: Config, caller:
     if (partnerId && row.twinsies_code && row.twin_code < row.twinsies_code) {
       edges.push({ from, to: partnerId, type: 'twinsies' });
     }
+  }
+  const seenNear = new Set<string>();
+  for (const [fromCode, toCode] of nearPairs) {
+    const from = idByCode.get(fromCode);
+    const to = idByCode.get(toCode);
+    const key = `${fromCode}>${toCode}`;
+    if (!from || !to || seenNear.has(key)) continue;
+    seenNear.add(key);
+    edges.push({ from, to, type: 'near' });
   }
   return { size: nodes.length, truncated, nodes, edges };
 }

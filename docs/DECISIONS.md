@@ -63,3 +63,10 @@ Every place where the specs left a detail open, or where verification changed th
 - **Name kept: "record-day".** "Build day" or "touch day" would read as a count of days (at most 365), while the figure is in the thousands. The first card now says "One record touched on one day counts once."
 - **Copy fixes.** The genre aside no longer says "experimenting with Experimental": Experimental gets its own wording (work that fits no genre). Articles agree ("an Experimental record"). Rhythm says "your time zone" and the story names the zone on screen only, never on a card.
 - **Repo link.** `x_snc_bldrecap.github_url` points to the project repository, and How it works and Your data link to it (and to the README uninstall section).
+
+## Constellation: looser links (feedback round 2)
+
+- **Decision:** the constellation keeps closest-match chains and Twinsies anchors, and adds `near` edges: each person in the cluster also links to their next closest people (2 by default), for 2 rounds, inside the same node cap.
+- **Why:** with one outgoing link per person, nearest-neighbour components are small whatever the pool size (usually 2 to 5 people), so the graph was a pair of dots. Looser links turn it into a neighbourhood. The maintainer chose this over reseeding only.
+- **How to apply:** `CONSTELLATION_NEAR_LINKS` and `CONSTELLATION_NEAR_DEPTH` are Worker config; 0 restores the old behaviour. Near links cost one pass over the year's pool per request, measured in the performance test. Clusters of 3 or fewer are drawn as a pair view (bigger dots, fixed positions, twins robot).
+- **Card decoration:** the `X:... Y:...` microtext on cards is decorative, derived from a hash of the twin code. `REC` is the activity bucket.

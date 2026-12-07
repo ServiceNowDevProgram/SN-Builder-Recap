@@ -107,4 +107,30 @@ describe('constellation', () => {
     const graph = await constellation(caller.twinCode, caller.token);
     expect(graph).toMatchObject({ size: 1, truncated: false, edges: [] });
   });
+  describe('near links', () => {
+    it('adds the next closest people as near edges and pulls them into the cluster', async () => {
+      const caller = await submit(payload());
+      // Same style as the caller, but their closest-match links point elsewhere, so only near links reach them.
+      const near = [fillerCode(21), fillerCode(22), fillerCode(23)];
+      for (const code of near) await insertRow({ twinCode: code, genre: 'br_metal', closestCode: fillerCode(30) });
+      await insertRow({ twinCode: fillerCode(30), genre: 'schema_drone', share: 0.9 });
+      const without = await constellation(caller.twinCode, caller.token);
+      expect(without.edges.filter((edge: any) => edge.type === 'near')).toHaveLength(0);
+      const withNear = await constellation(caller.twinCode, caller.token, envWith({ CONSTELLATION_NEAR_LINKS: '2', CONSTELLATION_NEAR_DEPTH: '1' }));
+      expect(withNear.size).toBeGreaterThan(without.size);
+      const nearEdges = withNear.edges.filter((edge: any) => edge.type === 'near');
+      expect(nearEdges.length).toBeGreaterThanOrEqual(2);
+      const youId = withNear.nodes.find((node: any) => node.isYou).id;
+      expect(nearEdges.every((edge: any) => edge.from !== edge.to)).toBe(true);
+      expect(nearEdges.some((edge: any) => edge.from === youId)).toBe(true);
+    });
+
+    it('still respects the node cap', async () => {
+      const caller = await submit(payload());
+      for (let index = 0; index < 8; index += 1) await insertRow({ twinCode: fillerCode(40 + index), genre: 'br_metal', closestCode: fillerCode(60) });
+      await insertRow({ twinCode: fillerCode(60), genre: 'schema_drone', share: 0.9 });
+      const capped = await constellation(caller.twinCode, caller.token, envWith({ CONSTELLATION_MAX_NODES: '4', CONSTELLATION_NEAR_LINKS: '3', CONSTELLATION_NEAR_DEPTH: '2' }));
+      expect(capped.size).toBeLessThanOrEqual(4);
+    });
+  });
 });

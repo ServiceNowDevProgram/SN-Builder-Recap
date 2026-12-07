@@ -30,7 +30,7 @@ export function layoutConstellation(constellation: Constellation, width: number,
     const links: any[] = constellation.edges.map((edge) => ({ source: edge.from, target: edge.to, type: edge.type }))
     const simulation = forceSimulation(nodes)
         .force('charge', forceManyBody().strength(-120))
-        .force('link', forceLink(links).id((node: any) => node.id).distance(70))
+        .force('link', forceLink(links).id((node: any) => node.id).distance((link: any) => (link.type === 'near' ? 95 : 65)).strength((link: any) => (link.type === 'near' ? 0.25 : 0.8)))
         .force('collide', forceCollide(16))
         .force('center', forceCenter(0, 0))
         .stop()

@@ -4,6 +4,8 @@ export interface Config {
   crowdMinPoolSize: number;
   crowdMinGenreSize: number;
   constellationMaxNodes: number;
+  constellationNearLinks: number;
+  constellationNearDepth: number;
   authRequestsPerHour: number;
 }
 
@@ -31,6 +33,8 @@ export function readConfig(env: Cloudflare.Env): Config {
     crowdMinPoolSize: readPositiveInteger(env, 'CROWD_MIN_POOL_SIZE'),
     crowdMinGenreSize: readPositiveInteger(env, 'CROWD_MIN_GENRE_SIZE'),
     constellationMaxNodes: readPositiveInteger(env, 'CONSTELLATION_MAX_NODES'),
+    constellationNearLinks: readPositiveInteger(env, 'CONSTELLATION_NEAR_LINKS'),
+    constellationNearDepth: readPositiveInteger(env, 'CONSTELLATION_NEAR_DEPTH'),
     authRequestsPerHour: readPositiveInteger(env, 'AUTH_REQUESTS_PER_HOUR')
   };
 }

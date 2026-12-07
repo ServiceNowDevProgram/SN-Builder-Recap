@@ -55,6 +55,15 @@ const constellation = {
     nodes: [{ id: 'a', twinCode: 'NEON-OTTER-42', topBuildGenre: 'br_metal', isYou: true }, { id: 'b', twinCode: 'ACID-FOX-7', topBuildGenre: 'flow_fi', isYou: false }, { id: 'c', twinCode: null, topBuildGenre: 'cs_pop', isYou: false }],
     edges: [{ from: 'a', to: 'b', type: 'twinsies' }, { from: 'c', to: 'a', type: 'closest' }]
 }
+const genres = ['br_metal', 'flow_fi', 'cs_pop', 'si_jazz', 'ui_punk', 'schema_drone']
+const bigConstellation = {
+    size: 24, truncated: false,
+    nodes: Array.from({ length: 24 }, (unused, index) => ({ id: `n${index}`, twinCode: index === 0 ? 'NEON-OTTER-42' : null, topBuildGenre: genres[index % genres.length], isYou: index === 0 })),
+    edges: [{ from: 'n0', to: 'n1', type: 'twinsies' }, { from: 'n1', to: 'n0', type: 'closest' }].concat(
+        Array.from({ length: 22 }, (unused, index) => ({ from: `n${index + 2}`, to: `n${(index * 7) % (index + 2)}`, type: 'closest' })),
+        Array.from({ length: 30 }, (unused, index) => ({ from: `n${index % 24}`, to: `n${(index * 5 + 3) % 24}`, type: 'near' })).filter((edge) => edge.from !== edge.to)
+    )
+}
 const match = {
     poolSize: 80, genreTribeCount: 6, closestMatch: { twinCode: 'ACID-FOX-7', similarityPercent: 91, topBuildGenre: 'flow_fi' }, closestMatchChanged: false,
     twinsies: { twinCode: 'ACID-FOX-7', lockedAt: '2026-12-01', partnerLeft: false }, twinsiesRule: { minSimilarityPercent: 75, minPoolSize: 50 }, crowd: { genre: 'br_metal', topPercent: 4 }
@@ -112,6 +121,11 @@ if (process.env.RECAP_CARD_DUMP) {
     GlobalFonts.registerFromPath(path.join(fontsDir, 'jetbrains-mono-latin-400-normal.woff2'), 'JetBrains Mono')
     GlobalFonts.registerFromPath(path.join(fontsDir, 'jetbrains-mono-latin-700-normal.woff2'), 'JetBrains Mono')
     fs.mkdirSync(process.env.RECAP_CARD_DUMP, { recursive: true })
+    {
+        const bigCanvas = createCanvas(1080, 1920)
+        render.drawCard(bigCanvas.getContext('2d'), { ...base, type: 'constellation', constellation: bigConstellation }, 'story', robots)
+        fs.writeFileSync(path.join(process.env.RECAP_CARD_DUMP, 'constellation-big.png'), bigCanvas.toBuffer('image/png'))
+    }
     for (const type of types) {
         for (const format of ['square']) {
             const sq = createCanvas(1080, 1080)
