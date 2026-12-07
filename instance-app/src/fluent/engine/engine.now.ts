@@ -4,19 +4,21 @@ import { handleStageEvent } from '../../server/engine'
 import { purgeExpiredResults } from '../../server/purge'
 
 // The app's own sequential event queue. It is created on first install only: the platform's queue
-// provisioning does not run when the record arrives with an upgrade. See docs/DECISIONS.md.
+// provisioning does not run when the record arrives with an upgrade. No event provider is named: its id differs between
+// instances and a missing one breaks the import. Apps cannot create queues at runtime (create access is off for
+// sysevent_queue), so this record is the only way the queue arrives. See docs/DECISIONS.md.
 Record({
     $id: Now.ID['queue-runner'],
     $meta: { installMethod: 'first install' },
     table: 'sysevent_queue',
     data: {
+        suffix: 'runner',
         queue: 'x_snc_bldrecap.runner',
         processing_order: 'sequential',
         automatic_processing: true,
         poll_interval: '1970-01-01 00:00:05',
-        job_config: 'jobs_per_node',
+        job_config: 'job_count',
         job_config_value: 1,
-        provider: '44af4464431212108da9a574a9b8f2f5',
         description: 'Builder Recap stage runner. One stage at a time, kept apart from the default queue.'
     }
 })
@@ -26,6 +28,7 @@ Record({
     table: 'sysevent_register',
     data: {
         event_name: 'x_snc_bldrecap.run_stage',
+        suffix: 'runner',
         queue: 'x_snc_bldrecap.runner',
         description: 'Builder Recap: run one analysis stage. parm1 is the run record, parm2 the stage id.'
     }

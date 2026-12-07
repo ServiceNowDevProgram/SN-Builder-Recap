@@ -60,40 +60,16 @@ function checkOutbound(): { check: PreflightCheck; schemaCheck: PreflightCheck }
     }
 }
 
-// Installing from an update set does not create the app's own queue, so the first preflight creates it.
-// Same settings as the manual steps shown when this fails. Returns false if the platform refuses.
-let queueCreateError = ''
-function createQueue(): boolean {
-    try {
-        const queue: any = new GlideRecord('sysevent_queue')
-        queue.initialize()
-        // The platform builds the full name (scope.suffix) from the suffix and the record's scope.
-        queue.suffix = QUEUE_NAME.split('.')[1]
-        queue.processing_order = 'sequential'
-        queue.automatic_processing = true
-        queue.poll_interval = '1970-01-01 00:00:05'
-        queue.job_config = 'job_count'
-        queue.job_config_value = 1
-        queue.description = 'Builder Recap stage runner. One stage at a time, kept apart from the default queue.'
-        const created = queue.insert()
-        if (!created) queueCreateError = String(queue.getLastErrorMessage() || 'insert returned no id')
-        return !!created
-    } catch (error) {
-        queueCreateError = String(error).slice(0, 200)
-        return false
-    }
-}
-
 function checkBackground(): PreflightCheck {
     const queue = new GlideRecord('sysevent_queue')
     queue.addQuery('queue', QUEUE_NAME)
     queue.query()
-    if (!queue.next() && !createQueue()) {
+    if (!queue.next()) {
         return {
             id: 'queue',
             label: 'Background processing',
             status: 'fail',
-            detail: `The event queue ${QUEUE_NAME} does not exist on this instance.${queueCreateError ? ' The app tried to create it and the platform said: ' + queueCreateError : ''}`,
+            detail: `The event queue ${QUEUE_NAME} does not exist on this instance.`,
             fix: `Create it once: type sysevent_queue.list in the navigator filter (it is also under System Policy as Queue Registry), then click New. Queue name: runner, with the application scope set to Builder Recap (the platform builds ${QUEUE_NAME} from the two). Event Processing Order: Sequential. Leave Automatic Job Scheduling checked. Poll interval: 5 seconds. Then run the checks again.`
         }
     }

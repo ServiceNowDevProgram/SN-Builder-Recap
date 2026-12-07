@@ -70,3 +70,7 @@ Every place where the specs left a detail open, or where verification changed th
 - **Why:** with one outgoing link per person, nearest-neighbour components are small whatever the pool size (usually 2 to 5 people), so the graph was a pair of dots. Looser links turn it into a neighbourhood. The maintainer chose this over reseeding only.
 - **How to apply:** `CONSTELLATION_NEAR_LINKS` and `CONSTELLATION_NEAR_DEPTH` are Worker config; 0 restores the old behaviour. Near links cost one pass over the year's pool per request, measured in the performance test. Clusters of 3 or fewer are drawn as a pair view (bigger dots, fixed positions, twins robot).
 - **Card decoration:** the `X:... Y:...` microtext on cards is decorative, derived from a hash of the twin code. `REC` is the activity bucket.
+
+## The queue ships in the update set, without an event provider
+
+Apps cannot create records in `sysevent_queue` at runtime: create access is off for the table, so the creation fails silently and no cross-scope privilege helps. The queue therefore arrives only as a record in the install. It names no event provider, because the provider's sys_id differs between instances and a missing one breaks the import (the commit stopped with an empty table name error). The preflight reports a missing queue and shows the manual steps.

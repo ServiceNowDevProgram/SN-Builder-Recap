@@ -79,6 +79,7 @@ declare global {
                     'create-sysevent_queue': {
                         table: 'sys_scope_privilege'
                         id: 'aeb3d874099e448dab22bc527bd98b0b'
+                        deleted: true
                     }
                     'event-run-stage': {
                         table: 'sysevent_register'

@@ -1,8 +1,7 @@
 // Converts the SDK package (now-sdk pack output) into one Retrieved Update Set XML, the format people know
 // how to import: System Update Sets, Retrieved Update Sets, Import Update Set from XML.
 // Usage: node scripts/make-update-set.mjs <package.zip> <out.xml>
-// Includes the app record and every record under update/. The unload folder (the app's own event queue) is left out:
-// the app creates its queue on the first preflight, because update set commits did not create it.
+// Includes the app record, the unload folder (the app's own event queue) and every record under update/.
 // Skips author_elective_update (cleanup deletes and unused images) and dictionary (the update records create the table).
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'

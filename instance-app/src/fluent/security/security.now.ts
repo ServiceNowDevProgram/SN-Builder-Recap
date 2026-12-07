@@ -82,4 +82,3 @@ CrossScopePrivilege({ $id: Now.ID['read-sysauto_script'], operation: 'read', sta
 CrossScopePrivilege({ $id: Now.ID['read-sys_ui_action'], operation: 'read', status: 'allowed', targetName: 'sys_ui_action', targetScope: 'global', targetType: 'sys_db_object' })
 CrossScopePrivilege({ $id: Now.ID['read-sysevent_queue'], operation: 'read', status: 'allowed', targetName: 'sysevent_queue', targetScope: 'global', targetType: 'sys_db_object' })
 CrossScopePrivilege({ $id: Now.ID['read-sysevent_register'], operation: 'read', status: 'allowed', targetName: 'sysevent_register', targetScope: 'global', targetType: 'sys_db_object' })
-CrossScopePrivilege({ $id: Now.ID['create-sysevent_queue'], operation: 'create', status: 'allowed', targetName: 'sysevent_queue', targetScope: 'global', targetType: 'sys_db_object' })
