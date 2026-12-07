@@ -4,6 +4,8 @@ import type { CardInput } from './cards/render'
 import { downloadCard, loadCardFonts, paintCard } from './cards/export'
 import { postVariants } from './cards/post-text'
 import { getRobots } from './lib/robots'
+import { genreInfo } from './genres'
+import { palette } from './tokens'
 import type { RobotAssets } from './cards/robot'
 
 export function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -93,7 +95,11 @@ export function CardActions({ input, variant, onVariant, onOpenChange }: { input
     return (
         <div className="card-actions">
             <div className="row">
-                <button className="btn ghost" onClick={() => onVariant(variant + 1)}>Another look</button>
+                <div className="swatches" role="group" aria-label="Card color">
+                    {[['Genre color', genreInfo(input.assembled.topGenre).color], ['Acid green', palette.acid], ['Violet', palette.violet]].map(([label, color], index) => (
+                        <button key={label} className="swatch" style={{ background: color }} aria-label={label} title={label} aria-pressed={variant % 3 === index} onClick={() => onVariant(index)} />
+                    ))}
+                </div>
                 <button className="btn" onClick={toggle} aria-expanded={open}>{open ? 'Close' : 'Share this card'}</button>
             </div>
             {open && (

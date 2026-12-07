@@ -77,7 +77,10 @@ summary{cursor:pointer;color:var(--acid)}
 .segments span{flex:1;height:4px;background:var(--line);overflow:hidden}
 .segments i{display:block;height:100%;background:var(--acid)}
 .slide{min-height:0}
-.slide-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}
+.slide-grid{display:grid;grid-template-columns:auto minmax(260px,420px);gap:40px;align-items:start;justify-content:center}
+.swatches{display:flex;gap:8px;align-items:center}
+.swatch{width:36px;height:36px;border:2px solid var(--line);cursor:pointer;padding:0}
+.swatch[aria-pressed=true]{border-color:#fff;outline:2px solid var(--acid);outline-offset:2px}
 .slide-grid canvas{height:calc(100vh - 150px);width:auto;max-width:100%;max-height:none;margin:0;display:block;border:1px solid var(--line);background:#000}
 .slide-side{max-width:640px}
 .slide-side{display:flex;flex-direction:column;gap:14px}

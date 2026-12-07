@@ -41,6 +41,11 @@ declare global {
                     'app-r3.css': {
                         table: 'sys_ux_theme_asset'
                         id: '32b761b5df364e46906afd27eb663121'
+                        deleted: true
+                    }
+                    'app-r4.css': {
+                        table: 'sys_ux_theme_asset'
+                        id: 'f5120845062c4710bd340b5aff39a8fa'
                     }
                     'app.css': {
                         table: 'sys_ux_theme_asset'
