@@ -65,7 +65,10 @@ summary{cursor:pointer;color:var(--acid)}
 .chapters.fixed{border-top:1px solid var(--line);padding-top:12px}
 .chapters .tab{width:100%;text-align:left}
 .sharing-status{font-size:.75rem}
-.main{padding:24px 20px 80px;max-width:1000px;width:100%;margin:0 auto}
+.main{padding:20px 32px 40px;max-width:none;width:100%;margin:0}
+.main>.panel:not(.story){max-width:900px;margin-left:auto;margin-right:auto}
+.panel.story{background:none;border:0;padding:0;margin:0}
+.panel.story::before{display:none}
 .link{background:none;border:0;color:var(--acid);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .loading{display:flex;flex-direction:column;align-items:center;padding-top:80px}
 .robot-art{width:min(220px,50%);height:auto;display:block;margin:0 auto 12px}
@@ -73,9 +76,10 @@ summary{cursor:pointer;color:var(--acid)}
 .segments{display:flex;gap:4px;margin-bottom:14px}
 .segments span{flex:1;height:4px;background:var(--line);overflow:hidden}
 .segments i{display:block;height:100%;background:var(--acid)}
-.slide{min-height:520px}
-.slide-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
-.slide-grid canvas{width:100%;height:auto;display:block;border:1px solid var(--line);background:#000}
+.slide{min-height:0}
+.slide-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}
+.slide-grid canvas{height:calc(100vh - 150px);width:auto;max-width:100%;max-height:none;margin:0;display:block;border:1px solid var(--line);background:#000}
+.slide-side{max-width:640px}
 .slide-side{display:flex;flex-direction:column;gap:14px}
 .share-box{margin-top:12px;display:flex;flex-direction:column;gap:8px}
 .share-box textarea{width:100%;background:var(--ink);color:var(--text);border:1px solid var(--line);padding:10px;font-family:inherit}
@@ -88,4 +92,5 @@ summary{cursor:pointer;color:var(--acid)}
  .chapters:not(.fixed){display:none}
  .chapters.fixed{flex-direction:row;border-top:0;padding-top:0;margin:0}
  .slide-grid{grid-template-columns:1fr}
+ .slide-grid canvas{height:auto;width:100%}
 }
