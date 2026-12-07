@@ -10,7 +10,7 @@ import fs from 'node:fs'
 const [zipPath, outPath] = process.argv.slice(2)
 if (!zipPath || !outPath) throw new Error('Usage: make-update-set.mjs <package.zip> <out.xml>')
 const listing = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' }).split('\n').filter(Boolean)
-const wanted = listing.filter((entry) => /^\/?(update|scope)\/.+\.xml$/.test(entry)).sort()
+const wanted = listing.filter((entry) => /^\/?(update|unload|scope)\/.+\.xml$/.test(entry)).sort()
 const escapeXml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const id = (seed) => createHash('md5').update(seed).digest('hex')
 
