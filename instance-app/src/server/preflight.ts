@@ -96,7 +96,7 @@ function checkBackground(): PreflightCheck {
             label: 'Background processing',
             status: 'fail',
             detail: `The event queue ${QUEUE_NAME} does not exist on this instance.${queueCreateError ? ' The app tried to create it and the platform said: ' + queueCreateError : ''}`,
-            fix: `Create it once: System Policy > Events > Queues, new record. Queue: ${QUEUE_NAME}. Processing order: Sequential. Automatic processing: on. Poll interval: 5 seconds. Provider: Event Provider. Then run the checks again.`
+            fix: `Create it once: type sysevent_queue.list in the navigator filter (it is also under System Policy as Queue Registry), then click New. Queue: ${QUEUE_NAME}. Processing order: Sequential. Automatic processing: on. Poll interval: 5 seconds. Provider: Event Provider. Then run the checks again.`
         }
     }
     if (queue.getValue('automatic_processing') !== '1' && queue.getValue('automatic_processing') !== 'true') {
