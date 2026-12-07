@@ -1,42 +1,8 @@
-import waveUrl from '../robot/wave.webp'
-import runUrl from '../robot/run.webp'
-import laptopUrl from '../robot/laptop.webp'
-import thinkUrl from '../robot/think.webp'
-import headphonesUrl from '../robot/headphones.webp'
-import nightUrl from '../robot/night.webp'
-import morningUrl from '../robot/morning.webp'
-import weekendUrl from '../robot/weekend.webp'
-import hatsUrl from '../robot/hats.webp'
-import twinsUrl from '../robot/twins.webp'
-import telescopeUrl from '../robot/telescope.webp'
-import vinylUrl from '../robot/vinyl.webp'
-import shieldUrl from '../robot/shield.webp'
-import lonelyUrl from '../robot/lonely.webp'
-import crowdUrl from '../robot/crowd.webp'
-import celebrateUrl from '../robot/celebrate.webp'
-import sleepUrl from '../robot/sleep.webp'
+import { robotDataUris } from './robot-data'
 import { createRobotAssets } from '../cards/robot'
 import type { RobotAssets } from '../cards/robot'
 
-const urls: { [pose: string]: string } = {
-    wave: waveUrl,
-    run: runUrl,
-    laptop: laptopUrl,
-    think: thinkUrl,
-    headphones: headphonesUrl,
-    night: nightUrl,
-    morning: morningUrl,
-    weekend: weekendUrl,
-    hats: hatsUrl,
-    twins: twinsUrl,
-    telescope: telescopeUrl,
-    vinyl: vinylUrl,
-    shield: shieldUrl,
-    lonely: lonelyUrl,
-    crowd: crowdUrl,
-    celebrate: celebrateUrl,
-    sleep: sleepUrl
-}
+const urls = robotDataUris
 
 let pending: Promise<RobotAssets> | null = null
 

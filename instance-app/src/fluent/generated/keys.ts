@@ -364,70 +364,87 @@ declare global {
                     'x_snc_bldrecap/robot/celebrate.webp': {
                         table: 'db_image'
                         id: '17f5871c25bf4e34a98913da51e6c6ec'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/crowd.webp': {
                         table: 'db_image'
                         id: '61650196f2bb42288c11c3f3d122a838'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/hats.webp': {
                         table: 'db_image'
                         id: '897c98cb1c354127934c5a61913fcccf'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/headphones.webp': {
                         table: 'db_image'
                         id: 'd412cdd5a657462a9ff7172a385312cb'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/laptop.webp': {
                         table: 'db_image'
                         id: 'c4a6428eaa0b4d0684760800cddd9ff4'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/lonely.webp': {
                         table: 'db_image'
                         id: 'fc259019aff1485994a18b86bc852d97'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/morning.webp': {
                         table: 'db_image'
                         id: '2fdea189a5d645c8aa51f183b9a76009'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/night.webp': {
                         table: 'db_image'
                         id: 'e029b0841e074ffeacea6168f8c9309b'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/run.webp': {
                         table: 'db_image'
                         id: 'deb19a9b12dd43d999331224f11f1472'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/shield.webp': {
                         table: 'db_image'
                         id: '0e74f3a2fff0404d81a51054b8606ed2'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/sleep.webp': {
                         table: 'db_image'
                         id: 'ee0e3fdf7f944fbc9b46900ed41befbd'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/telescope.webp': {
                         table: 'db_image'
                         id: 'd64c0ca8fd6d45fdb03aa523a26dc0a0'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/think.webp': {
                         table: 'db_image'
                         id: '3394b95bea064df794d9545d429a9fd3'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/twins.webp': {
                         table: 'db_image'
                         id: '5774056f97824174b02182b4489113f3'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/vinyl.webp': {
                         table: 'db_image'
                         id: '922226fd9e224995a651504bb0fbf627'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/wave.webp': {
                         table: 'db_image'
                         id: 'ebc5a236d9c04ef9809bc1a564f45645'
+                        deleted: true
                     }
                     'x_snc_bldrecap/robot/weekend.webp': {
                         table: 'db_image'
                         id: 'd2b8b588e33b4381af780707d9b3364a'
+                        deleted: true
                     }
                 }
                 composite: [
