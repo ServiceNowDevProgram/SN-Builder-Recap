@@ -64,6 +64,7 @@ function checkOutbound(): { check: PreflightCheck; schemaCheck: PreflightCheck }
 
 // Installing from an update set does not create the app's own queue, so the first preflight creates it.
 // Same settings as the manual steps shown when this fails. Returns false if the platform refuses.
+let queueCreateError = ''
 function createQueue(): boolean {
     try {
         const queue = new GlideRecord('sysevent_queue')
@@ -76,8 +77,11 @@ function createQueue(): boolean {
         queue.setValue('job_config_value', 1)
         queue.setValue('provider', EVENT_PROVIDER_ID)
         queue.setValue('description', 'Builder Recap stage runner. One stage at a time, kept apart from the default queue.')
-        return !!queue.insert()
+        const created = queue.insert()
+        if (!created) queueCreateError = String(queue.getLastErrorMessage() || 'insert returned no id')
+        return !!created
     } catch (error) {
+        queueCreateError = String(error).slice(0, 200)
         return false
     }
 }
@@ -91,7 +95,7 @@ function checkBackground(): PreflightCheck {
             id: 'queue',
             label: 'Background processing',
             status: 'fail',
-            detail: `The event queue ${QUEUE_NAME} does not exist on this instance.`,
+            detail: `The event queue ${QUEUE_NAME} does not exist on this instance.${queueCreateError ? ' The app tried to create it and the platform said: ' + queueCreateError : ''}`,
             fix: `Create it once: System Policy > Events > Queues, new record. Queue: ${QUEUE_NAME}. Processing order: Sequential. Automatic processing: on. Poll interval: 5 seconds. Provider: Event Provider. Then run the checks again.`
         }
     }
