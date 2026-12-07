@@ -1,5 +1,5 @@
 import { GlideDateTime, GlideRecord, gs } from '@servicenow/glide'
-import { readInt, RUN_TABLE, STAGE_EVENT } from './lib/props.ts'
+import { activeQueueName, readInt, RUN_TABLE, STAGE_EVENT } from './lib/props.ts'
 import { addDaysUtc, loadRunById, nowUtc, readResults, readStageLog } from './lib/run-store.ts'
 import { buildChunks, dayCountOfYear, formatUtcDateTime, resolveAnalysisYear } from './lib/time.ts'
 import type { RunResults, StageId, StageLogEntry, StageOutcome, TimeZoneInfo } from './lib/types.ts'
@@ -14,7 +14,7 @@ export const STAGE_ORDER: StageId[] = ['prepare', 'scan', 'code_habits', 'low_co
 const PING_STAGE = 'ping'
 
 export function queueStage(run: GlideRecord, stageId: string) {
-    gs.eventQueue(STAGE_EVENT, run, run.getUniqueValue(), stageId)
+    gs.eventQueue(STAGE_EVENT, run, run.getUniqueValue(), stageId, activeQueueName())
 }
 
 // Offsets for every day of the year, computed in the user's own session timezone (the start request).

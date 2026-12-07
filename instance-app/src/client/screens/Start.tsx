@@ -66,6 +66,12 @@ export function Landing({ state, onState }: { state: AppState; onState: (next: A
                             <div>
                                 <strong>{check.label}</strong>
                                 <div>{check.detail}</div>
+                                {check.items && check.items.length > 0 && (
+                                    <details className="check-items">
+                                        <summary>Which {check.items.length} tables?</summary>
+                                        <ul>{check.items.map((item) => <li key={item.name}><code>{item.name}</code> {item.purpose}</li>)}</ul>
+                                    </details>
+                                )}
                                 {check.fix && check.status !== 'pass' && <div className="muted">{check.fix}</div>}
                             </div>
                         </div>

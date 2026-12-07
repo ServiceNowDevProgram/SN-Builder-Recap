@@ -33,6 +33,10 @@ declare global {
                         table: 'sys_app_module'
                         id: 'e9ee3831973b4ca2b45eee2c8ff3edfb'
                     }
+                    'app-r10.css': {
+                        table: 'sys_ux_theme_asset'
+                        id: '21469113dd464987a6a054ac88221bb7'
+                    }
                     'app-r2.css': {
                         table: 'sys_ux_theme_asset'
                         id: '5ec55a91e60c45bc9593ed0edddc9df7'
@@ -71,6 +75,7 @@ declare global {
                     'app-r9.css': {
                         table: 'sys_ux_theme_asset'
                         id: 'da9a73b626b74f22ba76ffc96e1f75ad'
+                        deleted: true
                     }
                     'app.css': {
                         table: 'sys_ux_theme_asset'

@@ -95,7 +95,7 @@ Add a Cloudflare WAF rate limiting rule on `POST /v1/submissions`. The Worker ca
 
 1. You open the page and preflight checks the instance (read access, outbound REST, background processing, release, production flag).
 2. You press start. A run record is created and the **stage engine** takes over: `prepare`, `scan`, `code_habits`, `low_code`, `update_sets`, `assemble`. Each stage is one small bounded job.
-3. The stages are chained through the app's **own event queue** (`x_snc_bldrecap.runner`, sequential): each stage does its work, saves progress, and queues the next. You can close the tab. Progress is persisted and the page polls.
+3. The stages are chained through events (on the app's own sequential queue `x_snc_bldrecap.runner` when it exists, otherwise the platform's default event queue): each stage does its work, saves progress, and queues the next. You can close the tab. Progress is persisted and the page polls.
 4. The result is a set of aggregates stored on your run record, plus one JSON payload built from a whitelist.
 
 ### Why it is safe for the instance
@@ -105,7 +105,7 @@ Add a Cloudflare WAF rate limiting rule on `POST /v1/submissions`. The Worker ca
 - **Aggregates first:** GlideAggregate is used wherever the platform can count for us.
 - **No syslog, ever.** The app never writes to the system log.
 - **Never inside a UI transaction.** The page only starts a run and reads progress.
-- **Own queue.** Stages run on a dedicated queue, apart from the default event queue.
+- **Queue.** SDK installs get a dedicated sequential queue. Installs from the update set use the default event queue, because update sets cannot carry a queue. Stages chain themselves, so both work.
 - A failed stage is recorded and can be resumed. A cancelled run stops at the next stage boundary.
 
 ## Methodology
@@ -155,7 +155,7 @@ Every person points at their closest match. Those links form clusters, and every
 | `sys_scope` | read | place families from scope prefixes |
 | `sys_update_set` | read | update set naming stat |
 | `sys_script`, `sys_script_include`, `sys_script_client`, `sysauto_script`, `sys_ui_action` | read | code habits (length, `update()` calls, `gs.log` calls), capped |
-| `sysevent_queue`, `sysevent_register` | none at run time | the app ships its own queue and event; it fires only its own events |
+| `sysevent_queue`, `sysevent_register` | none at run time | the app registers its own event and fires only that; SDK installs also get their own queue |
 | `sys_properties` | read | its own `x_snc_bldrecap.*` properties |
 | `sys_user` | read | your time zone |
 
@@ -227,7 +227,7 @@ Provisional, pending V9 (see `docs/PDI-TEST.md`):
 
 1. **Delete your shared data first**, under "Your data". Uninstalling does not reach the Worker.
 2. Uninstall the app from System Applications.
-3. Delete anything left over: the table `x_snc_bldrecap_run` and the `x_snc_bldrecap.runner` queue.
+3. Deleting the app record removes its table and queue. Check that nothing is left over: the table `x_snc_bldrecap_run` and, if you created it by hand, the `x_snc_bldrecap.runner` queue.
 
 ## Repo layout
 

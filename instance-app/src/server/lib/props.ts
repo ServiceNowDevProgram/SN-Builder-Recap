@@ -1,9 +1,21 @@
+import { GlideRecord } from '@servicenow/glide'
 import { gs } from '@servicenow/glide'
 
 export const SCOPE = 'x_snc_bldrecap'
 export const RUN_TABLE = 'x_snc_bldrecap_run'
 export const STAGE_EVENT = 'x_snc_bldrecap.run_stage'
 export const QUEUE_NAME = 'x_snc_bldrecap.runner'
+
+// The app's own queue exists on SDK installs only. Update sets cannot carry it, so without it events use the
+// platform's default queue. Returns the queue name to pass to gs.eventQueue, or undefined for the default.
+export function activeQueueName(): string | undefined {
+    const queue = new GlideRecord('sysevent_queue')
+    queue.addQuery('queue', QUEUE_NAME)
+    queue.addQuery('automatic_processing', true)
+    queue.setLimit(1)
+    queue.query()
+    return queue.next() ? QUEUE_NAME : undefined
+}
 export const APP_VERSION = '1.0.0'
 
 const DEFAULTS: { [name: string]: string } = {

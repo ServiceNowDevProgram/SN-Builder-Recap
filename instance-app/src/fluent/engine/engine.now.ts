@@ -29,7 +29,6 @@ Record({
     data: {
         event_name: 'x_snc_bldrecap.run_stage',
         suffix: 'runner',
-        queue: 'x_snc_bldrecap.runner',
         description: 'Builder Recap: run one analysis stage. parm1 is the run record, parm2 the stage id.'
     }
 })

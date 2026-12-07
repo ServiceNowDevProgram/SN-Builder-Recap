@@ -6,6 +6,7 @@ export interface PreflightCheck {
     status: 'pass' | 'warn' | 'fail' | 'pending'
     detail: string
     fix: string
+    items?: { name: string; purpose: string }[]
 }
 
 export interface StageLogEntry {

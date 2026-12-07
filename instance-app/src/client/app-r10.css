@@ -113,3 +113,8 @@ summary{cursor:pointer;color:var(--acid)}
 .share-step>.robot-art,.story .share-step>canvas.robot-art{grid-column:1;grid-row:1/span 30;width:140px;margin:0}
 .share-step>:not(.robot-art){grid-column:2}
 @media (max-width:760px){.share-step{display:block}.story .share-step>canvas.robot-art{width:110px;margin:0 0 12px}}
+
+.check-items{margin-top:8px}
+.check-items summary{cursor:pointer;color:var(--acid)}
+.check-items ul{margin:8px 0 0;padding-left:18px}
+.check-items li{margin:4px 0}

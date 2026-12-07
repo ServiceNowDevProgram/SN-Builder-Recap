@@ -1,5 +1,5 @@
 import { GlideRecord, gs } from '@servicenow/glide'
-import { QUEUE_NAME, readString, SCOPE, STAGE_EVENT } from './lib/props.ts'
+import { activeQueueName, QUEUE_NAME, readString, SCOPE, STAGE_EVENT } from './lib/props.ts'
 import type { PreflightCheck } from './lib/types.ts'
 import { worker } from './worker-client.ts'
 import { taxonomy } from './lib/context.ts'
@@ -28,16 +28,31 @@ function canReadTable(tableName: string): boolean {
     }
 }
 
+const TABLE_PURPOSE: { [tableName: string]: string } = {
+    sys_metadata: 'Which app records you created or last updated, and when. The main source of the recap.',
+    sys_scope: 'Tells apps apart so records can be grouped. App names never leave the instance.',
+    sys_update_set: 'How many update sets you created and how you name them. Names are not stored.',
+    sys_script: 'Business rules you wrote: counts and habits only, no script text is stored.',
+    sys_script_include: 'Script includes you wrote: counts and habits only.',
+    sys_script_client: 'Client scripts you wrote: counts and habits only.',
+    sysauto_script: 'Scheduled scripts you wrote: counts and habits only.',
+    sys_ui_action: 'UI actions you wrote: counts and habits only.',
+    sysevent_queue: 'Checks that background processing works for this app.',
+    sysevent_register: 'Checks that the app event is registered.'
+}
+const tableItems = () => TARGET_TABLES.map((tableName) => ({ name: tableName, purpose: TABLE_PURPOSE[tableName] || '' }))
+
 function checkTables(): PreflightCheck {
     const blocked = TARGET_TABLES.filter((tableName) => !canReadTable(tableName))
     if (blocked.length === 0) {
-        return { id: 'tables', label: 'Table read access', status: 'pass', detail: `All ${TARGET_TABLES.length} tables this app reads are readable.`, fix: '' }
+        return { id: 'tables', label: 'Table read access', status: 'pass', detail: `All ${TARGET_TABLES.length} tables this app reads are readable. Read only.`, fix: '', items: tableItems() }
     }
     return {
         id: 'tables',
         label: 'Table read access',
         status: 'fail',
         detail: `Cross-scope read access is refused for: ${blocked.join(', ')}.`,
+        items: tableItems(),
         fix: `Open the app's cross-scope privileges (${privilegesLink()}), find the rows for these tables, and set their status to Allowed. If the rows are missing, check that the app installed completely.`
     }
 }
@@ -64,17 +79,8 @@ function checkBackground(): PreflightCheck {
     const queue = new GlideRecord('sysevent_queue')
     queue.addQuery('queue', QUEUE_NAME)
     queue.query()
-    if (!queue.next()) {
-        return {
-            id: 'queue',
-            label: 'Background processing',
-            status: 'fail',
-            detail: `The event queue ${QUEUE_NAME} does not exist on this instance.`,
-            fix: `Create it once: type sysevent_queue.list in the navigator filter (it is also under System Policy as Queue Registry), then click New. Queue name: runner, with the application scope set to Builder Recap (the platform builds ${QUEUE_NAME} from the two). Event Processing Order: Sequential. Leave Automatic Job Scheduling checked. Poll interval: 5 seconds. Then run the checks again.`
-        }
-    }
-    if (queue.getValue('automatic_processing') !== '1' && queue.getValue('automatic_processing') !== 'true') {
-        return { id: 'queue', label: 'Background processing', status: 'fail', detail: `The queue ${QUEUE_NAME} exists but automatic processing is off.`, fix: 'Turn on Automatic processing for the queue, then run the checks again.' }
+    if (queue.next() && queue.getValue('automatic_processing') !== '1' && queue.getValue('automatic_processing') !== 'true') {
+        return { id: 'queue', label: 'Background processing', status: 'fail', detail: `The queue ${QUEUE_NAME} exists but automatic processing is off.`, fix: 'Turn on Automatic Job Scheduling for the queue, then run the checks again.' }
     }
     const register = new GlideRecord('sysevent_register')
     register.addQuery('event_name', STAGE_EVENT)
@@ -95,18 +101,18 @@ function verifyQueueProcessing(): PreflightCheck {
     const requestedAt = parseInt(requested[1], 10) || 0
     const marker = requested[0]
     if (marker && answered[0] === marker) {
-        return { id: 'queue', label: 'Background processing', status: 'pass', detail: 'The app has its own event queue and it is processing.', fix: '' }
+        return { id: 'queue', label: 'Background processing', status: 'pass', detail: activeQueueName() ? 'The app has its own event queue and it is processing.' : 'Stages run on the platform default event queue and it is processing.', fix: '' }
     }
     if (marker && Date.now() - requestedAt > PING_FRESH_SECONDS * 1000) {
         const stale = `ping-${Date.now()}`
         gs.setProperty('x_snc_bldrecap.ping_requested', `${stale}|${Date.now()}`)
-        gs.eventQueue(STAGE_EVENT, null, stale, 'ping')
+        gs.eventQueue(STAGE_EVENT, null, stale, 'ping', activeQueueName())
         return { id: 'queue', label: 'Background processing', status: 'fail', detail: 'A test event was queued over a minute ago and has not been processed.', fix: `Events on ${QUEUE_NAME} are not being processed. Check that the queue's automatic processing is on and that event processing jobs are running. A new test event was queued; run the checks again.` }
     }
     if (marker) return { id: 'queue', label: 'Background processing', status: 'pending', detail: 'Waiting for a test event to be processed.', fix: '' }
     const fresh = `ping-${Date.now()}`
     gs.setProperty('x_snc_bldrecap.ping_requested', `${fresh}|${Date.now()}`)
-    gs.eventQueue(STAGE_EVENT, null, fresh, 'ping')
+    gs.eventQueue(STAGE_EVENT, null, fresh, 'ping', activeQueueName())
     return { id: 'queue', label: 'Background processing', status: 'pending', detail: 'A test event is queued.', fix: '' }
 }
 
