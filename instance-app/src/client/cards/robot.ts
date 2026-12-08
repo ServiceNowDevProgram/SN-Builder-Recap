@@ -1,7 +1,7 @@
 // The robot character: pose images (bundled webp with alpha) and genre tinting.
 // Poses are generated art, so they are plain assets. Tinting shifts only the green body parts, so eyes,
 // joints and the chest mark stay as drawn.
-export const POSES = ['wave', 'run', 'laptop', 'think', 'headphones', 'night', 'morning', 'weekend', 'hats', 'twins', 'telescope', 'vinyl', 'shield', 'lonely', 'crowd', 'celebrate', 'sleep'] as const
+export const POSES = ['wave', 'run', 'laptop', 'think', 'headphones', 'night', 'morning', 'weekend', 'hats', 'twins', 'telescope', 'vinyl', 'shield', 'lonely', 'crowd', 'celebrate', 'sleep', 'shrug', 'facepalm', 'thumbsup', 'magnifier', 'coffee', 'bug', 'puzzle', 'fistbump', 'boxes', 'pointing'] as const
 export type Pose = (typeof POSES)[number]
 
 export type MakeCanvas = (width: number, height: number) => any

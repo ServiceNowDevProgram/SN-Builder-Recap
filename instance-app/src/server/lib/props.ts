@@ -16,7 +16,7 @@ export function activeQueueName(): string | undefined {
     queue.query()
     return queue.next() ? QUEUE_NAME : undefined
 }
-export const APP_VERSION = '1.0.0'
+export const APP_VERSION = '1.0.1'
 
 const DEFAULTS: { [name: string]: string } = {
     endpoint_url: '',

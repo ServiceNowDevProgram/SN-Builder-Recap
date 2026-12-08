@@ -91,3 +91,9 @@ Apps cannot create records in `sysevent_queue` at runtime (create access is off 
 
 - **Decision:** when there is a closest match but no Twinsies, the match screen says which condition is not met: pool under the minimum, similarity under the line, or (when both are fine) that the match must be mutual.
 - **Why:** a 95% match with no Twinsies looked like a bug. The three conditions (pool of at least 50, at least 75%, mutual) all have to hold, and the screen only listed them.
+
+## Ten new robot poses
+
+- **Decision:** added shrug, facepalm, thumbsup, magnifier, coffee, bug, puzzle, fistbump, boxes and pointing (27 poses in total). Zero or empty cards now use shrug, facepalm or lonely. Other cards got poses that fit their subject (bug net on tests and code habits, boxes on update sets, puzzle on low-code, coffee on rhythm, fistbump on the closest match, pointing on the outro).
+- **How they were made:** generated with the Codex CLI image tool from the maintainer's base robot render (laptop pose, lightning chest mark), on a black background, then turned into transparent webp files with `scripts/process-robots.mjs`. The raw renders are not committed. Each was reviewed by eye for being on-model.
+- **Version:** released as 1.0.1 instead of moving the published 1.0.0 tag again.
