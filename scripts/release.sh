@@ -14,7 +14,7 @@ xml="${zip%.zip}.xml"
 node scripts/make-update-set.mjs "$zip" "$xml"
 # Hygiene: the package must not contain the dev Worker, instance names or credentials.
 if [ -n "${FORBIDDEN_PATTERN:-}" ] && cat "$xml" | grep -aEq "$FORBIDDEN_PATTERN"; then echo "Forbidden text found in $xml"; exit 1; fi
-notes="Update set XML for Builder Recap ${version}. Download it, then go to System Update Sets, Retrieved Update Sets, Import Update Set from XML, upload the file, open it, Preview Update Set, then Commit Update Set. Built from commit $(git rev-parse --short HEAD)."
+notes="Update set XML for Builder Recap ${version}. Download it, then go to System Update Sets, Retrieved Update Sets, Import Update Set from XML, upload the file, open it, Preview Update Set, then Commit Update Set. Tested on Australia and Brazil; older releases are expected to work but are untested. Built from commit $(git rev-parse --short HEAD)."
 if gh release view "$tag" >/dev/null 2>&1; then
   gh release delete-asset "$tag" "$(basename "$zip")" --yes 2>/dev/null || true
   gh release upload "$tag" "$xml" --clobber
