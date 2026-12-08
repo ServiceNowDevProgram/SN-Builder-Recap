@@ -40,7 +40,7 @@ Everything is analysed **on your instance**. Nothing leaves unless you press sha
 
 ## Status
 
-The instance app, the Worker, the contract and the tests are built. Three things are **pending a fresh developer instance** and are not verified: the uninstall steps (V9), an install on a different vendor prefix (V15), and the oldest supported release (V19). The checklist is `docs/PDI-TEST.md`. Until it is run, treat install on anything but the verification setup as untested.
+The instance app, the Worker, the contract and the tests are built. Three things are **pending a fresh developer instance** and are not verified: the uninstall steps (V9) and an install on a different vendor prefix (V15). The checklist is `docs/PDI-TEST.md`. Until it is run, treat install on anything but the verification setup as untested. Releases: tested on Australia and Brazil. Older releases are expected to work but are untested, and the in-app preflight passes them with a note.
 
 ## Two parts
 

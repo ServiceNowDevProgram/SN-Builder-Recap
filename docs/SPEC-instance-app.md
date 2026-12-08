@@ -5,7 +5,7 @@
 ## 1. App basics
 
 - **Created with:** Now SDK pinned to `4.14.4` (latest stable on 2026-12-07, V16), template `typescript.react` (V10). Re-check for a newer stable release before packaging.
-- **Supported releases:** the oldest release family the 4.14 build output installs and runs on (React UI Page, ES2021 server scripts) is determined in V19 and stated in the README. "Any instance" means any instance on a supported release.
+- **Supported releases:** tested on Australia and Brazil. Older releases are expected to work (React UI Page, ES2021 server scripts) but are untested, and preflight passes them with a note (V19). "Any instance" means any instance on a tested release, plus older ones at the user's own risk.
 - **Scope:** `x_snc_bldrecap`, or whatever prefix the verification instance produces. The scope is never referenced in payload logic.
 - **Name and UI:** the app is named "Builder Recap". The UI shows "Builder Recap {year}".
 - **Distribution:** an update set XML via `now-sdk pack` on GitHub releases. The source is published for SDK users, with a README note that they can change the scope in `now.config.json` before deploying.
@@ -65,7 +65,7 @@ This runs before the first analysis and from a "Run checks again" button. Each c
 | Schema compatibility | Payload `schemaVersion` is in the health response | "Update the app" message |
 | Background processing | Queue a no-op stage event on the app's queue and wait for it to complete | Guidance if events aren't processed |
 | Instance type | A production flag property if one exists (V20), otherwise the instance name containing "dev", "test" or "sandbox". Shown locally only | On production: a clear warning that this profiles your activity on a shared instance and is best run on dev. Never blocking |
-| Release | The instance's release family against the supported floor (V19) | "This instance is older than Builder Recap supports" |
+| Release | The instance's release family against the oldest tested family (V19) | Never blocks or warns: a pass with the note "tested on Australia and newer, older releases untested" |
 | Running as `admin` | The current user's `user_name` is `admin` | Warning: background jobs also save as `admin`, so a few of their saves can end up in your recap. A personal user account gives a cleaner result. Never blocking |
 
 The target tables are `sys_metadata`, `sys_update_set` and every class table read in the code habit and flow stages.

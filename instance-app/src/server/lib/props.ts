@@ -29,7 +29,7 @@ const DEFAULTS: { [name: string]: string } = {
     max_month_query_ms: '5000',
     request_timeout_ms: '15000',
     github_url: 'https://github.com/your-org/builder-recap',
-    min_release_family: ''
+    min_release_family: 'Australia'
 }
 
 export function readString(shortName: string): string {

@@ -74,3 +74,9 @@ Every place where the specs left a detail open, or where verification changed th
 ## The app's own queue is optional
 
 Apps cannot create records in `sysevent_queue` at runtime (create access is off for the table), and committing the queue record from an update set fails with an empty table name error. So the sequential queue `x_snc_bldrecap.runner` only exists on SDK installs. The update set leaves it out, the event registration names no queue, and the engine passes the queue name to `gs.eventQueue` only when the queue exists and has automatic processing on. Without it, stages run on the platform's default event queue. Stages chain themselves (each queues the next on completion), so correctness does not need a sequential queue. Verified on the verification instance with the queue removed: a full recap completes and the preflight's test event is processed. Users who want the isolation can create the queue by hand (suffix `runner`, application scope Builder Recap, sequential, automatic job scheduling on).
+
+## Release support: tested floor, note below it
+
+- **Decision:** the app is documented as tested on Australia and Brazil, expected to work on older releases, untested. `x_snc_bldrecap.min_release_family` is `Australia` (oldest tested family) and preflight passes older families with a neutral note (no warning, no failure), so officially supported releases such as Zurich do not look broken.
+- **Why:** no older instance was available to test, so a hard floor would claim knowledge we do not have, while a block would stop people who could probably run it. The maintainer chose this wording.
+- **How to apply:** if an older family is tested later, lower the property default and update the README and VERIFICATION V19.

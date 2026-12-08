@@ -126,9 +126,9 @@ Not verified. `now-sdk pack` produces `builder_recap_1_0_0.zip` (update set cont
 - **Yes, credited.** `now-sdk install` writes records that show up as the installing developer's updates. One developer's top 2026 classes include `sys_ux_lib_asset`, `sys_module` package files and `sys_ui_page`.
 - **But inflated:** each install re-saves every file of the app. With record-days as the unit, a deploy counts once per record per day, which keeps the inflation modest. Documented as a known limit.
 
-## V19: oldest supported release (pending a fresh PDI)
+## V19: oldest supported release (partial)
 
-Not verified. The `x_snc_bldrecap.min_release_family` property is empty, so preflight passes the release check with a note. Fill it in after `docs/PDI-TEST.md` is run.
+Tested on Australia and Brazil. Older releases were not tested, because no older instance was available. They are expected to work, but that is an expectation, not a finding. The `x_snc_bldrecap.min_release_family` property is `Australia` (oldest tested family), and preflight passes anything older with a note (no warning, no block).
 
 ## V20: production flag (partial)
 
@@ -145,6 +145,7 @@ Not verified. The `x_snc_bldrecap.min_release_family` property is empty, so pref
 | ID | State |
 |----|-------|
 | V7 | open, procedure above |
-| V9, V15, V19 | pending a fresh PDI, see `docs/PDI-TEST.md` |
+| V9, V15 | pending a fresh PDI, see `docs/PDI-TEST.md` |
+| V19 | tested on Australia and Brazil; older releases untested, pass with a note |
 | V17 | Store search outstanding |
 | V20 | confirm on a production instance |

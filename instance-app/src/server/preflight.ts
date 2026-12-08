@@ -130,12 +130,12 @@ function checkRelease(): PreflightCheck {
     const floor = readString('min_release_family')
     const build = gs.getProperty('glide.buildname') || ''
     if (!floor) {
-        return { id: 'release', label: 'Release', status: 'pass', detail: `Running ${build || 'an unknown release'}. No supported release floor has been published yet.`, fix: '' }
+        return { id: 'release', label: 'Release', status: 'pass', detail: `Running ${build || 'an unknown release'}. No tested release has been published yet.`, fix: '' }
     }
     const floorIndex = RELEASE_FAMILIES.indexOf(floor)
     const currentIndex = RELEASE_FAMILIES.indexOf(build)
     if (floorIndex >= 0 && currentIndex >= 0 && currentIndex < floorIndex) {
-        return { id: 'release', label: 'Release', status: 'fail', detail: `This instance runs ${build}. Builder Recap needs ${floor} or newer.`, fix: 'This instance is older than Builder Recap supports.' }
+        return { id: 'release', label: 'Release', status: 'pass', detail: `Running ${build}. Builder Recap was tested on ${floor} and newer. Older releases are expected to work but are untested.`, fix: '' }
     }
     return { id: 'release', label: 'Release', status: 'pass', detail: `Running ${build}.`, fix: '' }
 }

@@ -1,21 +1,14 @@
-# PDI test checklist (V9, V15, V19 and the queue question)
+# PDI test checklist (V9, V15 and the queue question)
 
-Run this on a fresh personal developer instance whose vendor prefix differs from the verification instance. Nothing here has been run yet. Until it is, V9, V15 and V19 stay "pending" in `docs/VERIFICATION.md` and the README, and no result below should be assumed.
+Run this on a fresh personal developer instance whose vendor prefix differs from the verification instance. Nothing here has been run yet. Until it is, V9 and V15 stay "pending" in `docs/VERIFICATION.md` and the README, and no result below should be assumed.
 
-## 0. Build the package
+## 0. Get the package
 
-```
-cd instance-app
-npm ci
-BUILDER_RECAP_ENDPOINT="https://<your-worker>.workers.dev" npm run build
-npx now-sdk pack
-```
-
-Expected: `instance-app/target/builder_recap_1_0_0.zip`. Note the SDK version printed.
+Test what a regular user gets. Download `builder_recap_1_0_0.xml` from the latest GitHub release. Do not build anything.
 
 ## 1. V15: install on a different vendor prefix
 
-1. On the PDI: System Update Sets, Retrieved Update Sets, import `builder_recap_1_0_0.xml` from the release (or run `node scripts/make-update-set.mjs instance-app/target/builder_recap_1_0_0.zip out.xml`).
+1. On the PDI: System Update Sets, Retrieved Update Sets, import `builder_recap_1_0_0.xml` from the release.
 2. Preview, resolve any problems, commit.
 3. Expected: scope `x_snc_bldrecap` exists, one table `x_snc_bldrecap_run`, role `x_snc_bldrecap.user`, UI page `x_snc_bldrecap_recap.do`, REST API `recap`, Script Action `Builder Recap: run stage`, daily job, 10 properties.
 4. Record: preview problems, anything skipped, anything the instance renamed.
@@ -37,7 +30,7 @@ If it fails: note the exact preview error, then update `docs/VERIFICATION.md` (V
 
 1. Repeat steps 1 to 3 on a PDI of the oldest release family the developer portal offers (and on each newer one you care about).
 2. Run a full recap. Expected: it completes and the story renders.
-3. The oldest release that works becomes the floor. Set property `x_snc_bldrecap.min_release_family` in `src/fluent/engine/engine.now.ts` and rewrite the README requirements line. If the oldest fails, record the error, move up one family and repeat.
+3. Optional: the app is already documented as tested on Australia and Brazil, with older releases untested and pass-with-note. If you do test an older family, the oldest that works becomes the new tested floor. Set property `x_snc_bldrecap.min_release_family` in `src/fluent/engine/engine.now.ts` and rewrite the README requirements line. If the oldest fails, record the error, move up one family and repeat.
 
 ## 5. A full run and share
 
