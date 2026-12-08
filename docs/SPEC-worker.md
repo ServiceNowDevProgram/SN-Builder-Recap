@@ -134,5 +134,5 @@ When an entry E is created or updated, within E's year:
 
 ## 8. Deploy
 
-- **Environments:** `dev` (workers.dev subdomain) and `prod`, both in `wrangler.toml`. Production runs on its own workers.dev subdomain until a custom domain is chosen; the instance reads the URL from `x_snc_bldrecap.endpoint_url`, so swapping it later needs no app change.
+- **Environments:** `dev` (workers.dev subdomain) and `prod`, both in `wrangler.toml`. Production runs on its own workers.dev subdomain (no custom domain is planned); the instance reads the URL from `x_snc_bldrecap.endpoint_url`, so swapping it later needs no app change.
 - **Seeding:** a `seed` script inserts synthetic submissions into dev only, for UI testing of matches and Twinsies.

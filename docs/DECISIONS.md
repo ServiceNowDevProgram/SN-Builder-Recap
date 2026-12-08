@@ -39,7 +39,7 @@ Every place where the specs left a detail open, or where verification changed th
 - **A bad token consumes no rate budget (401)**, so a stranger cannot lock out an owner.
 - **The year cannot change on update.** A user who wants another year creates a new entry.
 - **POST abuse limiting** is left to a Cloudflare WAF rule, because the Worker must not use IPs.
-- **The production URL is a workers.dev address** under the maintainer's account subdomain. Decide on a custom domain before the public release, and never commit the URL.
+- **The production URL is a workers.dev address** under the maintainer's account subdomain. Decided: no custom domain. The release update set carries the address (the app cannot work without it), and the URL itself is never committed to the repo. The instance reads it from `x_snc_bldrecap.endpoint_url`, so it can be changed later with a new release.
 
 ## UI and cards
 
