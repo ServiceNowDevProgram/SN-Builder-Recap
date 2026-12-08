@@ -83,6 +83,18 @@ test('every card type renders in both formats at the right size', () => {
     }
 })
 
+test('a zero result never gets a celebrating robot, and neighbouring cards do not repeat a pose', () => {
+    const zeroTests = { ...base, type: 'tests', results: { ...results, lowCode: { ...results.lowCode, atfTestsCreated: 0 } } }
+    assert.ok(!render.cardPoses(zeroTests).includes('celebrate'), 'zero ATF tests')
+    const noSets = { ...base, type: 'sets', results: { ...results, updateSets: { created: 0, testishNames: 0 } } }
+    assert.ok(!render.cardPoses(noSets).includes('celebrate'), 'zero update sets')
+    const story = ['intro', 'summary', 'genre', 'eras', 'place', 'rhythm', 'archetype', 'toptrack', 'code', 'lowcode', 'tests', 'sets', 'crowd', 'match', 'twinsies', 'outro']
+    for (let variant = 0; variant < 3; variant += 1) {
+        const shown = story.map((type) => render.cardPoses({ ...base, type })[variant])
+        for (let position = 1; position < shown.length; position += 1) assert.notEqual(shown[position], shown[position - 1], `variant ${variant}: ${story[position - 1]} then ${story[position]} both show ${shown[position]}`)
+    }
+})
+
 test('genre colors clear 4.5:1 contrast on the card background', () => {
     assert.equal(genresModule.genres.length, 18)
     for (const genre of genresModule.genres) assert.ok(contrast(genre.color, tokens.palette.black) >= 4.5, `${genre.id} ${genre.color}`)

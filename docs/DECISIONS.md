@@ -80,3 +80,14 @@ Apps cannot create records in `sysevent_queue` at runtime (create access is off 
 - **Decision:** the app is documented as tested on Australia and Brazil, expected to work on older releases, untested. `x_snc_bldrecap.min_release_family` is `Australia` (oldest tested family) and preflight passes older families with a neutral note (no warning, no failure), so officially supported releases such as Zurich do not look broken.
 - **Why:** no older instance was available to test, so a hard floor would claim knowledge we do not have, while a block would stop people who could probably run it. The maintainer chose this wording.
 - **How to apply:** if an older family is tested later, lower the property default and update the README and VERIFICATION V19.
+
+## Robot poses follow the mood of the number
+
+- **Decision:** a card whose number is zero or empty (no ATF tests, no flows, no scripts scanned, no update sets, no saves) draws a subdued pose (think, sleep or lonely) in every color variant, never a celebration. The pose lists were also reshuffled so neighbouring story cards never show the same pose in any variant (covered by a test).
+- **Why:** a "0 ATF TESTS" card with a celebrating robot read as mockery. The pose library is small, so repetition is reduced by ordering, not removed.
+- **How to apply:** new art is the real fix for repetition. Add the pose to `POSES` and to the card lists in `cards/render.ts`; the test keeps neighbours distinct.
+
+## Twinsies explanation names the missing condition
+
+- **Decision:** when there is a closest match but no Twinsies, the match screen says which condition is not met: pool under the minimum, similarity under the line, or (when both are fine) that the match must be mutual.
+- **Why:** a 95% match with no Twinsies looked like a bug. The three conditions (pool of at least 50, at least 75%, mutual) all have to hold, and the screen only listed them.

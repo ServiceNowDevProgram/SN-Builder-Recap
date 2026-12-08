@@ -66,9 +66,9 @@ Not yet run. Procedure: deploy the dev Worker with a temporary handler that retu
 
 Confirmed: tables in the app's scope **do count** toward a customer's custom table entitlement when installed via update set. The app has exactly one table, and the README, install notes and How it works page say so upfront. The app is meant for dev instances.
 
-## V9: uninstall steps (pending a fresh PDI)
+## V9: uninstall steps (done)
 
-Not verified. `docs/PDI-TEST.md` has the checklist. The in-app guide opens with "Delete your shared data first." and the remaining steps are provisional until the checklist is run.
+Run on a fresh developer instance. "Delete shared data" removed the entry from the matching service and stopped sharing. The app did not remove itself: the application record still had to be deleted by hand. The in-app guide and the README say so.
 
 ## V10: React UI Page, fonts, PNG export, graph library (done)
 
@@ -107,9 +107,9 @@ A scoped app can write and decrypt its own Password (2 Way Encrypted) field. The
 
 Unbounded and JetBrains Mono are both SIL Open Font License 1.1, which allows bundling and redistribution. Latin and Latin Extended subsets of regular and bold are bundled in `instance-app/src/client/fonts/`. The README carries the license notice.
 
-## V15: install on a different vendor prefix (pending a fresh PDI)
+## V15: install on a different vendor prefix (done)
 
-Not verified. `now-sdk pack` produces `builder_recap_1_0_0.zip` (update set content, 142 files). Whether it installs cleanly elsewhere is in `docs/PDI-TEST.md`.
+The release XML (`builder_recap_1_0_0.xml`, from the GitHub release, no local build) was imported, previewed and committed on a fresh developer instance with a different vendor prefix. The install worked, and a full recap, share, match and PNG download completed there. The app's own queue is not shipped: the app uses the default event queue, which worked.
 
 ## V16: Now SDK version (done)
 
@@ -145,7 +145,7 @@ Tested on Australia and Brazil. Older releases were not tested, because no older
 | ID | State |
 |----|-------|
 | V7 | open, procedure above |
-| V9, V15 | pending a fresh PDI, see `docs/PDI-TEST.md` |
+| V9, V15 | done on a fresh developer instance |
 | V19 | tested on Australia and Brazil; older releases untested, pass with a note |
 | V17 | Store search outstanding |
 | V20 | confirm on a production instance |

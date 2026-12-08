@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../lib/api'
-import type { AppState, Constellation as ConstellationData, RecapRun } from '../types'
+import type { AppState, Constellation as ConstellationData, Match, RecapRun } from '../types'
 import { genreInfo } from '../genres'
 import { ErrorNote, RobotArt } from '../components'
 import { layoutConstellation } from '../cards/layout'
@@ -86,6 +86,16 @@ export function SharePanel({ run, onState, onNavigate, onShared, onSkip }: { run
     )
 }
 
+// Twinsies needs three things at once: a big enough pool, enough similarity and a mutual closest match.
+// The app can see the first two, so it names the one that is missing. Mutuality it can only describe.
+function twinsiesWhy(match: Match, similarityPercent: number): string {
+    const rule = match.twinsiesRule
+    const needs = `Twinsies needs a pool of at least ${rule.minPoolSize} people, at least ${rule.minSimilarityPercent}% similarity, and a mutual closest match.`
+    if (match.poolSize < rule.minPoolSize) return `${needs} The pool has ${match.poolSize} so far, so no Twinsies can lock yet, whatever the similarity.`
+    if (similarityPercent < rule.minSimilarityPercent) return `${needs} Your closest match is ${similarityPercent}%, under the ${rule.minSimilarityPercent}% line.`
+    return `${needs} The pool and the similarity are fine, so what is missing is the mutual part: your closest match has to have you as their closest match too. If they are closer to someone else, it waits. It is rechecked every time you open the app.`
+}
+
 export function MatchDetails({ run, onState }: { run: RecapRun; onState: (state: AppState) => void }) {
     const [error, setError] = useState('')
     const [busy, setBusy] = useState(false)
@@ -113,7 +123,7 @@ export function MatchDetails({ run, onState }: { run: RecapRun; onState: (state:
                 <>
                     <p>Closest match: <strong>{closest.twinCode || 'a builder who prefers to stay unnamed'}</strong>, {closest.similarityPercent}% alike, mostly {genreInfo(closest.topBuildGenre).label}.</p>
                     {match.closestMatchChanged && <p className="tag">New closest match since last time.</p>}
-                    {!match.twinsies && <p className="muted">Twinsies needs a mutual closest match of at least {match.twinsiesRule.minSimilarityPercent}% similarity and a pool of at least {match.twinsiesRule.minPoolSize} people. The pool has {match.poolSize} so far.</p>}
+                    {!match.twinsies && <p className="muted">{twinsiesWhy(match, closest.similarityPercent)}</p>}
                     <p className="muted">{match.genreTribeCount} others share your top genre. To find your match, search for their code in the Community thread.</p>
                 </>
             ) : (

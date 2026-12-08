@@ -1,6 +1,6 @@
 # PDI test checklist (V9, V15 and the queue question)
 
-Run this on a fresh personal developer instance whose vendor prefix differs from the verification instance. Nothing here has been run yet. Until it is, V9 and V15 stay "pending" in `docs/VERIFICATION.md` and the README, and no result below should be assumed.
+Run this on a fresh personal developer instance whose vendor prefix differs from the verification instance. This was run once on a fresh instance against the published release (results in `docs/VERIFICATION.md`). Run it again before each release.
 
 ## 0. Get the package
 

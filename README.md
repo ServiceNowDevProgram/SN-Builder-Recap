@@ -40,7 +40,7 @@ Everything is analysed **on your instance**. Nothing leaves unless you press sha
 
 ## Status
 
-The instance app, the Worker, the contract and the tests are built. Three things are **pending a fresh developer instance** and are not verified: the uninstall steps (V9) and an install on a different vendor prefix (V15). The checklist is `docs/PDI-TEST.md`. Until it is run, treat install on anything but the verification setup as untested. Releases: tested on Australia and Brazil. Older releases are expected to work but are untested, and the in-app preflight passes them with a note.
+The instance app, the Worker, the contract and the tests are built. The release update set was installed on a fresh developer instance with a different vendor prefix from the release XML, and a full recap, sharing, matching and uninstall were run there (V9, V15). Releases: tested on Australia and Brazil. Older releases are expected to work but are untested, and the in-app preflight passes them with a note.
 
 ## Two parts
 
@@ -223,11 +223,11 @@ A second table, `rate_limit`, holds a twin code, an hour and a count.
 
 ## Uninstall
 
-Provisional, pending V9 (see `docs/PDI-TEST.md`):
+Tested on a fresh developer instance (V9):
 
-1. **Delete your shared data first**, under "Your data". Uninstalling does not reach the Worker.
-2. Uninstall the app from System Applications.
-3. Deleting the app record removes its table and queue. Check that nothing is left over: the table `x_snc_bldrecap_run` and, if you created it by hand, the `x_snc_bldrecap.runner` queue.
+1. **Delete your shared data first**, under "Your data". This removes your entry from the matching service and stops sharing. Uninstalling does not reach the Worker, so skip this and your entry stays.
+2. Remove the app. An app installed from an update set does not uninstall itself: delete the application record from System Applications yourself.
+3. Check that nothing is left over: the table `x_snc_bldrecap_run` and, if you created it by hand, the `x_snc_bldrecap.runner` queue.
 
 ## Repo layout
 

@@ -246,6 +246,8 @@ interface Content {
     lines: Line[]
     chart?: 'rhythm' | 'eras' | 'constellation'
     poses: Pose[]
+    // True when the number on the card is a zero or an empty result. Celebration poses are dropped then.
+    subdued?: boolean
 }
 
 function peakIndex(values: number[]): number {
@@ -266,11 +268,24 @@ export function trackLine(genre: string): string {
 
 function archetypePose(id: string): Pose[] {
     const map: { [id: string]: Pose[] } = {
-        night_owl: ['night', 'sleep'], early_bird: ['morning', 'run'], weekend_warrior: ['weekend', 'celebrate'],
-        genre_hopper: ['hats', 'think'], one_genre_wonder: ['headphones', 'vinyl'], low_code_maestro: ['wave', 'celebrate'],
-        script_purist: ['laptop', 'think'], nine_to_fiver: ['laptop', 'wave'], steady_builder: ['run', 'laptop']
+        night_owl: ['sleep', 'night'], early_bird: ['wave', 'morning'], weekend_warrior: ['weekend', 'run'],
+        genre_hopper: ['hats', 'think'], one_genre_wonder: ['vinyl', 'headphones'], low_code_maestro: ['hats', 'wave'],
+        script_purist: ['think', 'laptop'], nine_to_fiver: ['laptop', 'wave'], steady_builder: ['run', 'laptop']
     }
     return map[id] || ['think', 'laptop']
+}
+
+// Pose for a card and color variant. A subdued card (a zero or an empty result) never gets a celebration.
+const SUBDUED_POSES: Pose[] = ['think', 'sleep', 'lonely']
+function poseFor(body: Content, variant: number): Pose {
+    const pool = body.subdued ? SUBDUED_POSES : body.poses
+    return pool[variant % pool.length]
+}
+
+// The pose a card shows for each color variant. Exported so tests can check mood and repetition.
+export function cardPoses(input: CardInput): Pose[] {
+    const body = content(input)
+    return body ? Array.from({ length: VARIANT_COUNT }, (unused, variant) => poseFor(body, variant)) : []
 }
 
 function content(input: CardInput): Content | null {
@@ -280,57 +295,57 @@ function content(input: CardInput): Content | null {
     const v = input.variant
     switch (input.type) {
         case 'intro':
-            return { kicker: 'A YEAR OF BUILDING, PLAYED BACK', headline: { value: `BUILDER RECAP ${input.year}`, color: palette.acid }, lines: [{ text: 'Built from what this instance recorded about your work.' }, { text: 'It stays on this instance unless you choose to share.', color: palette.lilac }], poses: ['wave', 'celebrate', 'run'] }
+            return { kicker: 'A YEAR OF BUILDING, PLAYED BACK', headline: { value: `BUILDER RECAP ${input.year}`, color: palette.acid }, lines: [{ text: 'Built from what this instance recorded about your work.' }, { text: 'It stays on this instance unless you choose to share.', color: palette.lilac }], poses: ['wave', 'run', 'morning'] }
         case 'summary': {
             const lines: Line[] = [{ text: 'A record-day is one record you touched on one day. Ten saves of it that day still count once.', small: true, color: palette.muted }, { text: `Top genre: ${topGenre.label}` }, { text: `Home turf: ${placeLabel(assembled.topPlace)}` }]
-            return { kicker: `IN ${input.year} YOU WORKED ON`, big: { value: input.recordDays.toLocaleString('en-US'), color: palette.acid, unit: 'RECORD-DAYS' }, lines, poses: ['laptop', 'run', 'celebrate'] }
+            return { kicker: `IN ${input.year} YOU WORKED ON`, big: { value: input.recordDays.toLocaleString('en-US'), color: palette.acid, unit: 'RECORD-DAYS' }, lines, poses: ['laptop', 'weekend', 'hats'] }
         }
         case 'genre':
-            return { kicker: 'YOUR TOP GENRE', headline: { value: topGenre.label.toUpperCase(), color: topGenre.color }, lines: [{ text: `${Math.round(assembled.topGenreShare * 100)}% of your record-days.` }, { text: genreAside(assembled), color: palette.lilac }], poses: ['headphones', 'vinyl', 'celebrate'] }
+            return { kicker: 'YOUR TOP GENRE', headline: { value: topGenre.label.toUpperCase(), color: topGenre.color }, lines: [{ text: `${Math.round(assembled.topGenreShare * 100)}% of your record-days.` }, { text: genreAside(assembled), color: palette.lilac }], poses: ['headphones', 'vinyl', 'crowd'] }
         case 'eras': {
             if (assembled.eras.length === 0) return { kicker: 'YOUR YEAR IN ERAS', headline: { value: 'NO ERAS YET', color: palette.acid }, lines: [{ text: 'No single month had enough activity to count as an era. Plenty of small things add up.' }], poses: ['think', 'sleep', 'run'] }
             const lines: Line[] = assembled.eras.slice(0, 4).map((era) => ({ text: `${era.startMonth === era.endMonth ? monthLabels[era.startMonth] : `${monthLabels[era.startMonth]} to ${monthLabels[era.endMonth]}`}: your ${genreInfo(era.genre).label} era` }))
             if (assembled.quietMonths.length > 0) lines.push({ text: `${assembled.quietMonths.length} quiet month${assembled.quietMonths.length === 1 ? '' : 's'}. Even bands rest.`, small: true, color: palette.muted })
-            return { kicker: 'YOUR YEAR IN ERAS', lines, chart: 'eras', poses: ['run', 'think', 'headphones'] }
+            return { kicker: 'YOUR YEAR IN ERAS', lines, chart: 'eras', poses: ['run', 'telescope', 'weekend'] }
         }
         case 'place': {
             const places = Object.keys(assembled.placeProportions).sort((a, b) => assembled.placeProportions[b] - assembled.placeProportions[a]).slice(0, 3)
             const lines: Line[] = [{ text: `${Math.round((assembled.placeProportions[assembled.topPlace] || 0) * 100)}% of your record-days.` }, { text: assembled.topPlace === 'global_citizen' ? 'Global scope. We have all been there.' : 'Scoped and proud.', color: palette.lilac }]
             places.filter((place) => place !== assembled.topPlace).forEach((place) => lines.push({ text: `Also: ${placeLabel(place)}, ${Math.round(assembled.placeProportions[place] * 100)}%`, small: true, color: palette.muted }))
-            return { kicker: 'HOME TURF', headline: { value: placeLabel(assembled.topPlace).toUpperCase(), color: palette.acid }, lines, poses: ['telescope', 'think', 'run'] }
+            return { kicker: 'HOME TURF', headline: { value: placeLabel(assembled.topPlace).toUpperCase(), color: palette.acid }, lines, poses: ['telescope', 'think', 'laptop'] }
         }
         case 'rhythm': {
             const hour = peakIndex(assembled.hoursProportions)
             const day = peakIndex(assembled.weekdaysProportions)
             const late = hour === 0 || hour === 5
-            return { kicker: 'YOUR RHYTHM', headline: { value: `${hourLabels[hour]}`, color: palette.acid }, lines: [{ text: `Your busiest window, local time. Busiest day: ${weekdayLabels[day]}.` }, { text: late ? 'The quiet hours suit you.' : 'Daylight builder. Respect.', color: palette.lilac }], chart: 'rhythm', poses: [late ? 'night' : 'morning', 'sleep', 'laptop'] }
+            return { kicker: 'YOUR RHYTHM', headline: { value: `${hourLabels[hour]}`, color: palette.acid }, lines: [{ text: `Your busiest window, local time. Busiest day: ${weekdayLabels[day]}.` }, { text: late ? 'The quiet hours suit you.' : 'Daylight builder. Respect.', color: palette.lilac }], chart: 'rhythm', poses: [late ? 'night' : 'morning', late ? 'sleep' : 'run', 'think'] }
         }
         case 'archetype':
             return { kicker: 'YOU ARE', headline: { value: assembled.archetype.label.toUpperCase(), color: palette.acid }, lines: [{ text: assembled.archetype.description }, { text: assembled.archetype.variant, color: palette.lilac, small: true }, ...assembled.archetype.evidence.map((line) => ({ text: `> ${line}`, small: true, color: palette.muted }))], poses: archetypePose(assembled.archetype.id).concat(['celebrate']) }
         case 'toptrack': {
             if (!input.topTrack) return null
             const g = genreInfo(input.topTrack.genre)
-            return { kicker: 'ONE RECORD GOT', big: { value: input.topTrack.saves.toLocaleString('en-US'), color: g.color, unit: 'SAVES' }, lines: [{ text: `It was ${trackLine(input.topTrack.genre)}` }], poses: ['vinyl', 'celebrate', 'headphones'] }
+            return { kicker: 'ONE RECORD GOT', big: { value: input.topTrack.saves.toLocaleString('en-US'), color: g.color, unit: 'SAVES' }, lines: [{ text: `It was ${trackLine(input.topTrack.genre)}` }], poses: ['vinyl', 'celebrate', 'headphones'], subdued: input.topTrack.saves === 0 }
         }
         case 'code': {
             const habits = results && results.codeHabits
             if (!habits || habits.skipped) return null
-            return { kicker: 'CODE HABITS', headline: { value: `${habits.scriptsScanned} SCRIPTS`, color: palette.acid }, lines: [{ text: `Longest one: ${habits.longestScriptChars.toLocaleString('en-US')} characters.` }, { text: `Business rules calling update(): ${habits.businessRuleUpdateCalls}` }, { text: `gs.log calls: ${habits.logCalls}` }, ...(habits.capped ? [{ text: 'Capped, so this is a sample.', small: true, color: palette.muted }] : [])], poses: ['laptop', 'think', 'run'] }
+            return { kicker: 'CODE HABITS', headline: { value: `${habits.scriptsScanned} SCRIPTS`, color: palette.acid }, lines: [{ text: `Longest one: ${habits.longestScriptChars.toLocaleString('en-US')} characters.` }, { text: `Business rules calling update(): ${habits.businessRuleUpdateCalls}` }, { text: `gs.log calls: ${habits.logCalls}` }, ...(habits.capped ? [{ text: 'Capped, so this is a sample.', small: true, color: palette.muted }] : [])], poses: ['think', 'laptop', 'run'], subdued: habits.scriptsScanned === 0 }
         }
         case 'lowcode': {
             const low = results && results.lowCode
             if (!low) return null
-            return { kicker: 'LOW-CODE', headline: { value: `${low.flowsCreated} FLOWS`, color: palette.acid }, lines: [{ text: `vs ${low.scriptsCreated} scripts. ${low.averageStepsPerFlow} steps per flow.` }, { text: `Subflow calls ${low.subflowCallsPlaced}, decision tables ${low.decisionTablesCreated}` }, { text: `UI Builder pages ${low.uiBuilderPagesCreated}, AI agents ${low.aiAgentsCreated}`, color: palette.lilac }], poses: ['wave', 'hats', 'celebrate'] }
+            return { kicker: 'LOW-CODE', headline: { value: `${low.flowsCreated} FLOWS`, color: palette.acid }, lines: [{ text: `vs ${low.scriptsCreated} scripts. ${low.averageStepsPerFlow} steps per flow.` }, { text: `Subflow calls ${low.subflowCallsPlaced}, decision tables ${low.decisionTablesCreated}` }, { text: `UI Builder pages ${low.uiBuilderPagesCreated}, AI agents ${low.aiAgentsCreated}`, color: palette.lilac }], poses: ['hats', 'wave', 'celebrate'], subdued: low.flowsCreated === 0 }
         }
         case 'tests': {
             const low = results && results.lowCode
             if (!low) return null
-            return { kicker: 'TESTS', headline: { value: `${low.atfTestsCreated} ATF TESTS`, color: palette.acid }, lines: [{ text: low.atfTestsCreated === 0 ? 'None this year. The platform is not judging. We are, a little.' : 'Future you says thanks.' }], poses: ['shield', 'think', 'celebrate'] }
+            return { kicker: 'TESTS', headline: { value: `${low.atfTestsCreated} ATF TESTS`, color: palette.acid }, lines: [{ text: low.atfTestsCreated === 0 ? 'None this year. The platform is not judging. We are, a little.' : 'Future you says thanks.' }], poses: ['shield', 'think', 'celebrate'], subdued: low.atfTestsCreated === 0 }
         }
         case 'sets': {
             const sets = results && results.updateSets
             if (!sets) return null
-            return { kicker: 'UPDATE SETS', headline: { value: `${sets.created} CREATED`, color: palette.acid }, lines: [{ text: `${sets.testishNames} of them are named like "test" or "new".` }, { text: 'We will not name names.', color: palette.lilac }], poses: ['think', 'sleep', 'shield'] }
+            return { kicker: 'UPDATE SETS', headline: { value: `${sets.created} CREATED`, color: palette.acid }, lines: [{ text: `${sets.testishNames} of them are named like "test" or "new".` }, { text: 'We will not name names.', color: palette.lilac }], poses: ['sleep', 'think', 'shield'], subdued: sets.created === 0 }
         }
         case 'crowd': {
             if (!input.match || !input.match.crowd) return null
@@ -435,7 +450,7 @@ export function drawCard(ctx: Ctx, input: CardInput, format: CardFormat, robots?
         drawConstellation(ctx, input, box.x, box.y, box.w, box.h)
     }
     if (robots && (body.chart !== 'constellation' || (!!input.constellation && input.constellation.nodes.length <= SMALL_CLUSTER))) {
-        const pose = body.poses[variant % body.poses.length]
+        const pose = poseFor(body, variant)
         const image = robots.robot(pose, variant === 0 ? null : hexToHue(accents[variant]))
         if (image) {
             const ratio = image.width / image.height

@@ -72,7 +72,7 @@ export function YourData({ state, onState }: { state: AppState; onState: (state:
             </Panel>
             <Panel>
                 <h2>Uninstall</h2>
-                <p><strong>Delete your shared data first</strong> (the red button above). That is what removes you from the matching service: your twin code, your profile and your matches are deleted there. Uninstalling the app on its own cannot reach the service, so your entry would stay. After that, remove the app from System Applications, and delete the <code>x_snc_bldrecap_run</code> table and the <code>x_snc_bldrecap.runner</code> event queue if they remain. The full steps are in the <a href={`${state.config.githubUrl}#uninstall`} target="_blank" rel="noreferrer">README</a>.</p>
+                <p><strong>Delete your shared data first</strong> (the red button above). That is what removes you from the matching service: your twin code, your profile and your matches are deleted there. Uninstalling the app on its own cannot reach the service, so your entry would stay. After that, delete the app yourself under System Applications (an app installed from an update set does not remove itself), and check whether the <code>x_snc_bldrecap_run</code> table or the <code>x_snc_bldrecap.runner</code> event queue remain. The full steps are in the <a href={`${state.config.githubUrl}#uninstall`} target="_blank" rel="noreferrer">README</a>.</p>
             </Panel>
             <p className="muted" role="status">{note}</p>
             {error && <ErrorNote message={error} />}
