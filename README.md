@@ -51,9 +51,9 @@ The instance app, the Worker, the contract and the tests are built. The release 
 
 Builder Recap is a scoped app. Install it on a **development instance**, not production.
 
-1. Download `builder_recap_1_0_2.xml` from the [latest release](https://github.com/ServiceNowDevProgram/SN-Builder-Recap/releases/latest). It is a normal update set file. No SDK needed.
+1. Download `builder_recap_1_0_3.xml` from the [latest release](https://github.com/ServiceNowDevProgram/SN-Builder-Recap/releases/latest). It is a normal update set file. No SDK needed.
 2. Import it. The file is about 6.5 MB, so the upload and the preview can take a few minutes. That is normal. In the navigator type **Retrieved Update Sets** (under System Update Sets), open it, and click **Import Update Set from XML** (a link at the top of the list). Choose the file, click **Upload**.
-3. You land on the list again. Open **Builder Recap 1.0.2**, which has the state "Loaded". Click **Preview Update Set** and wait for it to finish. It should report no problems. If it lists any, do not commit; open an issue with the text.
+3. You land on the list again. Open **Builder Recap 1.0.3**, which has the state "Loaded". Click **Preview Update Set** and wait for it to finish. It should report no problems. If it lists any, do not commit; open an issue with the text.
 4. Click **Commit Update Set**. Wait for it to finish. It should end with no errors.
 5. Reload the browser tab so the navigator picks up the new menu.
 6. Open `/x_snc_bldrecap_recap.do` (or find "Builder Recap" in the application navigator). A short preflight check tells you if anything is missing, then you press start.
@@ -175,7 +175,7 @@ Only if you press the share button, and only the JSON you were shown. It is coll
 ```json
 {
   "schemaVersion": 1,                  // payload format
-  "appVersion": "1.0.2",               // app version
+  "appVersion": "1.0.3",               // app version
   "year": 2026,                        // analysis year
   "build": { "br_metal": 0.31, ... },  // share of record-days per genre
   "place": { "global_citizen": 0.7, "custom_builder": 0.3 },  // share per place

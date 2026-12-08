@@ -161,12 +161,16 @@ function chrome(ctx: Ctx, input: CardInput, width: number, height: number, accen
     brackets(ctx, width, height, accent)
     text(ctx, `// BUILDER RECAP ${input.year}`, pad, 112, `400 ${type.micro}px ${fonts.mono}`, accent)
     text(ctx, `[ ${input.type.toUpperCase()} ]`, width - pad, 112, `400 ${type.micro}px ${fonts.mono}`, palette.muted, 'right')
+    // The project link sits on the card without its protocol, as the last footer line when there is one.
+    const link = input.shareUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '')
+    const shift = link ? 36 : 0
     if (input.activityBucket) {
-        text(ctx, `${input.year} // ${input.activityBucket} RECORDS`, pad, height - 132, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
-        text(ctx, 'COUNTED PER DAY', pad, height - 96, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
+        text(ctx, `${input.year} // ${input.activityBucket} RECORDS`, pad, height - 132 - shift, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
+        text(ctx, 'COUNTED PER DAY', pad, height - 96 - shift, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
     } else {
-        text(ctx, `${input.year}`, pad, height - 96, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
+        text(ctx, `${input.year}`, pad, height - 96 - shift, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
     }
+    if (link) text(ctx, link, pad, height - 96, `700 ${type.micro}px ${fonts.mono}`, accent)
     if (input.twinCode) {
         text(ctx, input.twinCode, width - pad, height - 96, `700 ${type.label}px ${fonts.mono}`, palette.lilac, 'right')
         barcode(ctx, input.twinCode, width - pad - 300, height - 84, 300, 22, withAlpha(palette.lilac, 0.8))

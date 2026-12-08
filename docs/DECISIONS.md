@@ -103,3 +103,8 @@ Apps cannot create records in `sysevent_queue` at runtime (create access is off 
 - **Twinsies message.** It now defines the word first ("A Twinsies is a pair of builders who are each other's closest match"), then names what is missing. In the case where pool and similarity are fine it says that "alike" and "closest match" are different things: the closest match points one way, and identical profiles tie, with the earliest to join winning. So 100% alike can still be no pair. This is how the Worker's tie-break works (`beats` in `matching.ts`), and the app does not change it.
 - **Post text.** Every variant now names the ServiceNow Builder Recap, asks the reader something and adds "Check it here: <link>". The link is the property `x_snc_bldrecap.share_url` (default the project short link). Empty leaves the link out. Hashtags stay at two, and facts come only from what the card shows.
 - **Import time.** The README says the 6.5 MB update set can take a few minutes to upload and preview.
+
+## The project link on the cards (1.0.3)
+
+- **Decision:** every card shows the project short link in the footer, without `https://`, in the accent color. The pre-written post text keeps the full `https://` link so it is clickable. Both come from `x_snc_bldrecap.share_url`; empty removes the link from cards and posts.
+- **Why:** a shared card is the main way someone discovers the app, so it should say where to get it.

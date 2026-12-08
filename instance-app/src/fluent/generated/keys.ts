@@ -163,6 +163,10 @@ declare global {
                         table: 'sys_properties'
                         id: '000b0e0cd4f7482ea6e526ad869c6843'
                     }
+                    'prop-share-url': {
+                        table: 'sys_properties'
+                        id: 'f52dc5e5583f4cf5896deb7934a11f87'
+                    }
                     'prop-timeout': {
                         table: 'sys_properties'
                         id: '4422fd142d954e0d81aad7192d15fd74'

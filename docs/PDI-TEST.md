@@ -4,11 +4,11 @@ Run this on a fresh personal developer instance whose vendor prefix differs from
 
 ## 0. Get the package
 
-Test what a regular user gets. Download `builder_recap_1_0_2.xml` from the latest GitHub release. Do not build anything.
+Test what a regular user gets. Download `builder_recap_1_0_3.xml` from the latest GitHub release. Do not build anything.
 
 ## 1. V15: install on a different vendor prefix
 
-1. On the PDI: System Update Sets, Retrieved Update Sets, import `builder_recap_1_0_2.xml` from the release.
+1. On the PDI: System Update Sets, Retrieved Update Sets, import `builder_recap_1_0_3.xml` from the release.
 2. Preview, resolve any problems, commit.
 3. Expected: scope `x_snc_bldrecap` exists, one table `x_snc_bldrecap_run`, role `x_snc_bldrecap.user`, UI page `x_snc_bldrecap_recap.do`, REST API `recap`, Script Action `Builder Recap: run stage`, daily job, and the `x_snc_bldrecap.*` properties.
 4. Record: preview problems, anything skipped, anything the instance renamed.
