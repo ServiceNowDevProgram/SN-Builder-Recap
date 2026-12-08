@@ -87,7 +87,7 @@ export default function App() {
     else if (screen === 'data') body = <YourData state={state} onState={accept} />
     else if (active) body = <Progress state={state} onState={accept} />
     else if (!complete) body = <Landing state={state} onState={accept} />
-    else body = <Story run={run!} constellation={constellation} slides={slides} currentId={activeId} onCurrent={setCurrentId} />
+    else body = <Story run={run!} shareUrl={state.config.shareUrl} constellation={constellation} slides={slides} currentId={activeId} onCurrent={setCurrentId} />
 
     function openSlide(id: string) {
         setCurrentId(id)

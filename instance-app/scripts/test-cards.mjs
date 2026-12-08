@@ -69,7 +69,7 @@ const match = {
     twinsies: { twinCode: 'ACID-FOX-7', lockedAt: '2026-12-01', partnerLeft: false }, twinsiesRule: { minSimilarityPercent: 75, minPoolSize: 50 }, crowd: { genre: 'br_metal', topPercent: 4 }
 }
 const results = { year: 2026, scan: { recordDays: 1234 }, codeHabits: { skipped: false, scriptsScanned: 120, capped: false, longestScriptChars: 4200, businessRuleUpdateCalls: 3, logCalls: 11 }, lowCode: { flowsCreated: 14, scriptsCreated: 30, averageStepsPerFlow: 6, subflowCallsPlaced: 4, decisionTablesCreated: 1, uiBuilderPagesCreated: 2, aiAgentsCreated: 0, atfTestsCreated: 0, playbooksCreated: 0 }, updateSets: { created: 22, testishNames: 5 }, assembled }
-const base = { variant: 0, results, year: 2026, twinCode: 'NEON-OTTER-42', recordDays: 1234, activityBucket: '100-499', assembled, match, constellation, topTrack: { genre: 'br_metal', saves: 87 } }
+const base = { variant: 0, shareUrl: 'https://devlink.sn/builderrecap', results, year: 2026, twinCode: 'NEON-OTTER-42', recordDays: 1234, activityBucket: '100-499', assembled, match, constellation, topTrack: { genre: 'br_metal', saves: 87 } }
 const types = ['intro', 'summary', 'genre', 'eras', 'place', 'rhythm', 'archetype', 'toptrack', 'code', 'lowcode', 'tests', 'sets', 'crowd', 'match', 'twinsies', 'constellation', 'outro']
 
 test('every card type renders in both formats at the right size', () => {
@@ -109,6 +109,17 @@ test('post text: up to three variants, at most two hashtags, no em dashes', () =
             assert.ok(!text.includes(String.fromCharCode(0x2014)), text)
         }
     }
+})
+
+test('post text promotes the recap: names it, asks the reader something, links to the project', () => {
+    for (const type of types) {
+        for (const text of postText.postVariants({ ...base, type })) {
+            assert.ok(/Builder Recap/i.test(text), `names the recap: ${text}`)
+            assert.ok(text.includes('?'), `asks a question: ${text}`)
+            assert.ok(text.includes('Check it here: https://devlink.sn/builderrecap'), `links: ${text}`)
+        }
+    }
+    assert.ok(!postText.postVariants({ ...base, type: 'summary', shareUrl: '' }).some((text) => text.includes('Check it here')), 'no link when the property is empty')
 })
 
 test('optional cards are skipped when their data is missing', () => {

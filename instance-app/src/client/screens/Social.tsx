@@ -90,10 +90,10 @@ export function SharePanel({ run, onState, onNavigate, onShared, onSkip }: { run
 // The app can see the first two, so it names the one that is missing. Mutuality it can only describe.
 function twinsiesWhy(match: Match, similarityPercent: number): string {
     const rule = match.twinsiesRule
-    const needs = `Twinsies needs a pool of at least ${rule.minPoolSize} people, at least ${rule.minSimilarityPercent}% similarity, and a mutual closest match.`
-    if (match.poolSize < rule.minPoolSize) return `${needs} The pool has ${match.poolSize} so far, so no Twinsies can lock yet, whatever the similarity.`
-    if (similarityPercent < rule.minSimilarityPercent) return `${needs} Your closest match is ${similarityPercent}%, under the ${rule.minSimilarityPercent}% line.`
-    return `${needs} The pool and the similarity are fine, so what is missing is the mutual part: your closest match has to have you as their closest match too. If they are closer to someone else, it waits. It is rechecked every time you open the app.`
+    const what = 'A Twinsies is a pair of builders who are each other\'s closest match, locked in for good.'
+    if (match.poolSize < rule.minPoolSize) return `${what} They only lock once ${rule.minPoolSize} people have shared. ${match.poolSize} so far, so none can lock yet, however alike two people are.`
+    if (similarityPercent < rule.minSimilarityPercent) return `${what} Two builders also have to be at least ${rule.minSimilarityPercent}% alike. You and your closest match are ${similarityPercent}%.`
+    return `${what} "Alike" says how similar two years look. "Closest match" only points one way: this is the person most like you, but they may have someone just as alike or more alike, or already be paired with someone else. Identical profiles tie, and the builder who joined first wins the tie, so even 100% alike is not always a pair. It is rechecked every time you open the app.`
 }
 
 export function MatchDetails({ run, onState }: { run: RecapRun; onState: (state: AppState) => void }) {

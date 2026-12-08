@@ -97,3 +97,9 @@ Apps cannot create records in `sysevent_queue` at runtime (create access is off 
 - **Decision:** added shrug, facepalm, thumbsup, magnifier, coffee, bug, puzzle, fistbump, boxes and pointing (27 poses in total). Zero or empty cards now use shrug, facepalm or lonely. Other cards got poses that fit their subject (bug net on tests and code habits, boxes on update sets, puzzle on low-code, coffee on rhythm, fistbump on the closest match, pointing on the outro).
 - **How they were made:** generated with the Codex CLI image tool from the maintainer's base robot render (laptop pose, lightning chest mark), on a black background, then turned into transparent webp files with `scripts/process-robots.mjs`. The raw renders are not committed. Each was reviewed by eye for being on-model.
 - **Version:** released as 1.0.1 instead of moving the published 1.0.0 tag again.
+
+## Twinsies wording and the share text (1.0.2)
+
+- **Twinsies message.** It now defines the word first ("A Twinsies is a pair of builders who are each other's closest match"), then names what is missing. In the case where pool and similarity are fine it says that "alike" and "closest match" are different things: the closest match points one way, and identical profiles tie, with the earliest to join winning. So 100% alike can still be no pair. This is how the Worker's tie-break works (`beats` in `matching.ts`), and the app does not change it.
+- **Post text.** Every variant now names the ServiceNow Builder Recap, asks the reader something and adds "Check it here: <link>". The link is the property `x_snc_bldrecap.share_url` (default the project short link). Empty leaves the link out. Hashtags stay at two, and facts come only from what the card shows.
+- **Import time.** The README says the 6.5 MB update set can take a few minutes to upload and preview.

@@ -58,7 +58,7 @@ export function buildSlides(run: RecapRun, constellation: Constellation | null, 
     return slides
 }
 
-export function Story({ run, constellation, slides, currentId, onCurrent }: { run: RecapRun; constellation: Constellation | null; slides: Slide[]; currentId: string; onCurrent: (id: string) => void }) {
+export function Story({ run, shareUrl, constellation, slides, currentId, onCurrent }: { run: RecapRun; shareUrl: string; constellation: Constellation | null; slides: Slide[]; currentId: string; onCurrent: (id: string) => void }) {
     const reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const [autoplay, setAutoplay] = useState<boolean>(() => {
         const stored = localStorage.getItem(AUTOPLAY_KEY)
@@ -119,7 +119,7 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
             <span className="switch-state">{autoplay ? 'ON' : 'OFF'}</span>
         </button>
     )
-    const cardInput = slide.card ? buildCardInput(run, slide.card, constellation, variant) : null
+    const cardInput = slide.card ? buildCardInput(run, slide.card, constellation, variant, shareUrl) : null
     return (
         <Panel className="story">
             <div className="segments" aria-hidden="true">
@@ -129,7 +129,7 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
             </div>
             <div className="slide" aria-live="polite">
                 {slide.body}
-                {slide.card && <SlideCard playButton={playButton} run={run} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => { setColor(next); try { window.localStorage.setItem('builderRecap.color', String(next)) } catch (storageError) { /* storage can be blocked */ } }} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
+                {slide.card && <SlideCard playButton={playButton} run={run} shareUrl={shareUrl} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => { setColor(next); try { window.localStorage.setItem('builderRecap.color', String(next)) } catch (storageError) { /* storage can be blocked */ } }} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
             </div>
             <div className="row story-nav">
                 <button className="btn ghost" disabled={index === 0} onClick={() => onCurrent(slides[index - 1].id)}>Back</button>
@@ -141,8 +141,8 @@ export function Story({ run, constellation, slides, currentId, onCurrent }: { ru
     )
 }
 
-function SlideCard({ playButton, run, constellation, slide, variant, onVariant, onOpenChange, cardInputReady }: { playButton: React.ReactNode; run: RecapRun; constellation: Constellation | null; slide: Slide; variant: number; onVariant: (next: number) => void; onOpenChange: (open: boolean) => void; cardInputReady: boolean }) {
-    const input = slide.card ? buildCardInput(run, slide.card, constellation, variant) : null
+function SlideCard({ playButton, run, shareUrl, constellation, slide, variant, onVariant, onOpenChange, cardInputReady }: { playButton: React.ReactNode; run: RecapRun; shareUrl: string; constellation: Constellation | null; slide: Slide; variant: number; onVariant: (next: number) => void; onOpenChange: (open: boolean) => void; cardInputReady: boolean }) {
+    const input = slide.card ? buildCardInput(run, slide.card, constellation, variant, shareUrl) : null
     if (!input || !cardInputReady) return <div>{slide.extra}</div>
     return (
         <div className="slide-grid">

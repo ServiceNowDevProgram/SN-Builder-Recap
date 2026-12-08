@@ -95,7 +95,7 @@ export interface RecapRun {
 
 export interface AppState {
     run: RecapRun | null
-    config: { minRecordDaysToShare: number; retentionDays: number; githubUrl: string; endpointConfigured: boolean }
+    config: { minRecordDaysToShare: number; retentionDays: number; githubUrl: string; shareUrl: string; endpointConfigured: boolean }
 }
 
 export interface ConstellationNode {

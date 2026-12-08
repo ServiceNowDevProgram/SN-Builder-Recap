@@ -90,6 +90,7 @@ function buildState(run: GlideRecord | null) {
         minRecordDaysToShare: readInt('min_saves_to_share'),
         retentionDays: readInt('results_retention_days'),
         githubUrl: readString('github_url'),
+        shareUrl: readString('share_url'),
         endpointConfigured: readString('endpoint_url') !== ''
     }
     if (!run) return { run: null, config }

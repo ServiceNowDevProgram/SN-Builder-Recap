@@ -27,6 +27,8 @@ export interface CardInput {
     topTrack: { genre: string; saves: number } | null
     // 0 is the default look. Higher numbers pick another pose, accent and wording.
     variant: number
+    // Link added to the pre-written post text. Empty leaves it out.
+    shareUrl: string
 }
 
 type Ctx = CanvasRenderingContext2D

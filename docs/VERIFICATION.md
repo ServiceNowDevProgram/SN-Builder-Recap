@@ -109,7 +109,7 @@ Unbounded and JetBrains Mono are both SIL Open Font License 1.1, which allows bu
 
 ## V15: install on a different vendor prefix (done)
 
-The release XML (`builder_recap_1_0_1.xml`, from the GitHub release, no local build) was imported, previewed and committed on a fresh developer instance with a different vendor prefix. The install worked, and a full recap, share, match and PNG download completed there. The app's own queue is not shipped: the app uses the default event queue, which worked.
+The release XML (from the GitHub release, no local build) was imported, previewed and committed on a fresh developer instance with a different vendor prefix. The install worked, and a full recap, share, match and PNG download completed there. The app's own queue is not shipped: the app uses the default event queue, which worked.
 
 ## V16: Now SDK version (done)
 

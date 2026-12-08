@@ -24,6 +24,7 @@
 | `x_snc_bldrecap.max_month_query_ms` | 5000 | If one month takes longer in `prepare`'s timing probe, `scan` switches to week chunks (V3) |
 | `x_snc_bldrecap.request_timeout_ms` | 15000 | Outbound REST timeout |
 | `x_snc_bldrecap.github_url` | repo URL | "How it works" link |
+| `x_snc_bldrecap.share_url` | short link to the project | added to the pre-written post text; empty leaves it out |
 
 ## 3. The one table: `x_snc_bldrecap_run`
 
