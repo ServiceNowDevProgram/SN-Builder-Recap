@@ -8,8 +8,9 @@
 @font-face{font-family:'JetBrains Mono';font-weight:700;font-display:swap;src:url('./fonts/jetbrains-mono-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--black);color:var(--text);font-family:var(--font-mono);font-size:16px;line-height:1.55}
-body{min-height:100vh;position:relative}
+html,body{margin:0;color:var(--text);font-family:var(--font-mono);font-size:16px;line-height:1.55}
+html{background:var(--black)}
+body{min-height:100vh;position:relative;background:transparent}
 body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-gradient(circle at 20% 10%,rgba(198,255,58,.16),transparent 42%),radial-gradient(circle at 85% 90%,rgba(138,92,255,.26),transparent 48%),radial-gradient(circle at 60% 40%,rgba(198,255,58,.06),transparent 40%);animation:drift 40s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,3%,0) scale(1.12)}}
 a{color:var(--acid)}
@@ -55,6 +56,13 @@ summary{cursor:pointer;color:var(--acid)}
 .graph{width:100%;height:auto;background:var(--ink);border:1px solid var(--line)}
 .error{border-color:#ff6b8b;color:#ff6b8b}
 .sr{position:absolute;left:-9999px}
+/* Card transition: the card wipes in from the side the story moved towards, with a short acid flash; the text follows */
+.slide-enter .slide-grid canvas{animation:card-in-forward var(--slow) cubic-bezier(.2,.8,.2,1) both}
+.slide-enter[data-direction=back] .slide-grid canvas{animation-name:card-in-back}
+.slide-enter .slide-side,.slide-enter>:not(.slide-grid){animation:side-in var(--normal) ease-out both;animation-delay:var(--fast)}
+@keyframes card-in-forward{0%{opacity:0;transform:translateX(56px) skewX(-3deg);clip-path:inset(0 0 0 100%);box-shadow:0 0 0 2px var(--acid),0 0 48px var(--acid)}55%{opacity:1;clip-path:inset(0 0 0 0)}100%{transform:none;clip-path:inset(0 0 0 0);box-shadow:0 0 0 0 transparent}}
+@keyframes card-in-back{0%{opacity:0;transform:translateX(-56px) skewX(3deg);clip-path:inset(0 100% 0 0);box-shadow:0 0 0 2px var(--acid),0 0 48px var(--acid)}55%{opacity:1;clip-path:inset(0 0 0 0)}100%{transform:none;clip-path:inset(0 0 0 0);box-shadow:0 0 0 0 transparent}}
+@keyframes side-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}

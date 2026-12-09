@@ -73,6 +73,12 @@ export function Story({ run, shareUrl, constellation, slides, currentId, onCurre
     const slide = slides[index]
     const indexRef = useRef(index)
     indexRef.current = index
+    // Which way the story moved, so the next card enters from that side.
+    const shownIndexRef = useRef(index)
+    const direction = index < shownIndexRef.current ? 'back' : 'forward'
+    useEffect(() => {
+        shownIndexRef.current = index
+    }, [index])
 
     useEffect(() => {
         setElapsed(0)
@@ -127,7 +133,7 @@ export function Story({ run, shareUrl, constellation, slides, currentId, onCurre
                     <span key={item.id}><i style={{ width: position < index ? '100%' : position === index ? `${running ? (elapsed / SLIDE_MS) * 100 : slide.hold || !autoplay ? 100 : 0}%` : '0%' }} /></span>
                 ))}
             </div>
-            <div className="slide" aria-live="polite">
+            <div key={slide.id} className="slide slide-enter" data-direction={direction} aria-live="polite">
                 {slide.body}
                 {slide.card && <SlideCard playButton={playButton} run={run} shareUrl={shareUrl} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => { setColor(next); try { window.localStorage.setItem('builderRecap.color', String(next)) } catch (storageError) { /* storage can be blocked */ } }} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
             </div>
