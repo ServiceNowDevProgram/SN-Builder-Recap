@@ -137,6 +137,17 @@ describe('Twinsies', () => {
     expect(await readRow(first.twinCode)).toMatchObject({ twinsies_code: second.twinCode });
   });
 
+  it('flags a closest match who is already locked with someone else', async () => {
+    const first = await submit(payload(), { env: SMALL_POOL });
+    const second = await submit(near(), { env: SMALL_POOL });
+    expect(second.match.twinsies).toMatchObject({ twinCode: first.twinCode });
+    const late = await submit(payload(), { env: SMALL_POOL });
+    expect(late.match.closestMatch).toMatchObject({ twinCode: first.twinCode, similarityPercent: 100, pairedElsewhere: true });
+    expect(late.match.twinsies).toBeNull();
+    const secondView = await match(second.twinCode, second.token, SMALL_POOL);
+    expect(secondView.closestMatch).toMatchObject({ twinCode: first.twinCode, pairedElsewhere: false });
+  });
+
   it('hides a partner code when that partner opted out but keeps their genre', async () => {
     const first = await submit(payload(), { env: SMALL_POOL });
     const second = await submit(near(), { env: SMALL_POOL });

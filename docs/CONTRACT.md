@@ -138,7 +138,7 @@ The `match` object:
 {
   "poolSize": 412,
   "genreTribeCount": 37,
-  "closestMatch": { "twinCode": "JAZZ-OTTER-0193", "similarityPercent": 81, "topBuildGenre": "si_jazz" },
+  "closestMatch": { "twinCode": "JAZZ-OTTER-0193", "similarityPercent": 81, "topBuildGenre": "si_jazz", "pairedElsewhere": false },
   "closestMatchChanged": true,
   "twinsies": { "twinCode": "JAZZ-OTTER-0193", "lockedAt": "2026-12-20T10:14:00Z", "partnerLeft": false },
   "twinsiesRule": { "minSimilarityPercent": 75, "minPoolSize": 50 },
@@ -146,7 +146,7 @@ The `match` object:
 }
 ```
 
-- `closestMatch` is null when the pool has no one else.
+- `closestMatch` is null when the pool has no one else. `pairedElsewhere` is true when your closest match is locked in a Twinsies with someone else. Locks are permanent, so you cannot pair with them, and the UI says so.
 - `twinsies` is null until locked.
 - `genreTribeCount` counts others with the same `topBuildGenre` in the same year.
 - `twinsiesRule` echoes the Worker's current lock rule, so the UI can explain why a mutual match hasn't locked yet ("You're each other's closest match. Twinsies lock at 75% once 50 builders are in the pool."). The values come from Worker config, never hardcoded in the app.

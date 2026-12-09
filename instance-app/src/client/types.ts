@@ -53,7 +53,7 @@ export interface Results {
 export interface Match {
     poolSize: number
     genreTribeCount: number
-    closestMatch: { twinCode: string | null; similarityPercent: number; topBuildGenre: string } | null
+    closestMatch: { twinCode: string | null; similarityPercent: number; topBuildGenre: string; pairedElsewhere?: boolean } | null
     closestMatchChanged: boolean
     twinsies: { twinCode: string | null; lockedAt: string; partnerLeft: boolean } | null
     twinsiesRule: { minSimilarityPercent: number; minPoolSize: number }

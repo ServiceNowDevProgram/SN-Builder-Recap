@@ -93,7 +93,8 @@ function twinsiesWhy(match: Match, similarityPercent: number): string {
     const what = 'A Twinsies is a pair of builders who are each other\'s closest match, locked in for good.'
     if (match.poolSize < rule.minPoolSize) return `${what} They only lock once ${rule.minPoolSize} people have shared. ${match.poolSize} so far, so none can lock yet, however alike two people are.`
     if (similarityPercent < rule.minSimilarityPercent) return `${what} Two builders also have to be at least ${rule.minSimilarityPercent}% alike. You and your closest match are ${similarityPercent}%.`
-    return `${what} "Alike" says how similar two years look. "Closest match" only points one way: this is the person most like you, but they may have someone just as alike or more alike, or already be paired with someone else. Identical profiles tie, and the builder who joined first wins the tie, so even 100% alike is not always a pair. It is rechecked every time you open the app.`
+    if (match.closestMatch && match.closestMatch.pairedElsewhere) return `${what} Your closest match got there first: they are already locked into a Twinsies with someone else, and a Twinsies never breaks up, not even for a ${similarityPercent}% match. They stay your closest match, but they cannot be your Twinsies. Yours can still come: someone even more like you who is not paired yet, and who picks you back.`
+    return `${what} "Closest match" only points one way. This is the person most like you, but someone else is even more like them, so they point there. Identical profiles tie, and the builder who joined first wins, so even 100% alike is not always a pair. It is rechecked every time you open the app, and it changes when new people join.`
 }
 
 export function MatchDetails({ run, onState }: { run: RecapRun; onState: (state: AppState) => void }) {

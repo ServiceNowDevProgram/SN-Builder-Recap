@@ -6,7 +6,7 @@ import { SUBMISSION_COLUMNS, matchUpdateStatement, type SubmissionRow } from './
 export interface MatchObject {
   poolSize: number;
   genreTribeCount: number;
-  closestMatch: { twinCode: string | null; similarityPercent: number; topBuildGenre: string } | null;
+  closestMatch: { twinCode: string | null; similarityPercent: number; topBuildGenre: string; pairedElsewhere: boolean } | null;
   closestMatchChanged: boolean;
   twinsies: { twinCode: string | null; lockedAt: string; partnerLeft: boolean } | null;
   twinsiesRule: { minSimilarityPercent: number; minPoolSize: number };
@@ -17,6 +17,7 @@ interface PublicRow {
   twin_code: string;
   show_code: number;
   top_build_genre: string;
+  twinsies_code: string | null;
 }
 
 const PERCENT_SCALE = 100;
@@ -78,10 +79,10 @@ export async function buildMatch(
       )
       .bind(row.top_build_genre, row.year),
     db
-      .prepare('SELECT twin_code, show_code, top_build_genre FROM submissions WHERE twin_code = ?')
+      .prepare('SELECT twin_code, show_code, top_build_genre, twinsies_code FROM submissions WHERE twin_code = ?')
       .bind(row.closest_code ?? ''),
     db
-      .prepare('SELECT twin_code, show_code, top_build_genre FROM submissions WHERE twin_code = ?')
+      .prepare('SELECT twin_code, show_code, top_build_genre, twinsies_code FROM submissions WHERE twin_code = ?')
       .bind(row.twinsies_code ?? ''),
     db.prepare('SELECT json_extract(build_json, ?) AS share FROM submissions WHERE twin_code = ?').bind(genrePath, twinCode)
   ]);
@@ -114,7 +115,9 @@ export async function buildMatch(
         ? {
             twinCode: visibleCode(closestRow),
             similarityPercent: similarityPercent(row.closest_similarity),
-            topBuildGenre: closestRow.top_build_genre
+            topBuildGenre: closestRow.top_build_genre,
+            // Locks are permanent, so a closest match locked with someone else can never pair with the caller.
+            pairedElsewhere: closestRow.twinsies_code !== null && closestRow.twinsies_code !== row.twin_code
           }
         : null,
     closestMatchChanged: reportedChange,

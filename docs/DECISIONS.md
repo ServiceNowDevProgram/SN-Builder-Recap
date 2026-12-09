@@ -113,3 +113,9 @@ Apps cannot create records in `sysevent_queue` at runtime (create access is off 
 
 - **Decision:** every pre-written post ends with `#ServiceNow #BuilderRecap #ServiceNowDeveloper #ServiceNowDev #ServiceNowCommunity`, replacing the two-hashtag limit.
 - **Why:** the maintainer asked for the developer and community tags so posts reach those feeds. The set is fixed, not per card, so it never turns into hashtag soup.
+
+## Closest match already paired: explain, do not change the rule
+
+- **Finding:** a builder whose closest match is already locked into a Twinsies with someone else can never pair with them, because locks are permanent. In a pool of near-identical profiles this is common, and people saw "100% alike" with no Twinsies and a vague reason.
+- **Decision:** the Twinsies rule stays as it is. The match object gains `closestMatch.pairedElsewhere`, and the app says plainly that the closest match is already paired and what would still give a Twinsies. The other no-Twinsies case (the closest match points at someone else) keeps its own explanation.
+- **Considered and declined:** pairing among unpaired people only. The maintainer chose to keep the locked rule.
