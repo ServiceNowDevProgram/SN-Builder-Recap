@@ -21,7 +21,7 @@ export const fonts = {
 
 export const type = { micro: 22, label: 28, body: 38, title: 84, hero: 190 }
 export const spacing = { page: 72, gap: 36 }
-export const motion = { fast: 160, normal: 320, slow: 640, card: 1200 }
+export const motion = { fast: 160, normal: 320, slow: 640, card: 1600 }
 
 export const cardFormats = {
     story: { width: 1080, height: 1920 },

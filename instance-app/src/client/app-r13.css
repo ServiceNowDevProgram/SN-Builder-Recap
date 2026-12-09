@@ -56,39 +56,32 @@ summary{cursor:pointer;color:var(--acid)}
 .graph{width:100%;height:auto;background:var(--ink);border:1px solid var(--line)}
 .error{border-color:#ff6b8b;color:#ff6b8b}
 .sr{position:absolute;left:-9999px}
-/* Card transition: the old card glitches (RGB split, sliced) and swings away in 3D, the new one swings in from the other side with an acid flash; the text follows */
+/* Card transition: the old card glitches briefly (sliced, RGB split towards the travel direction), then crossfades into the next; the text follows */
 .slide{overflow-x:clip}
-.card-stage{position:relative;perspective:1600px}
-.slide-grid .card-stage canvas.card-ghost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;animation:ghost-out-forward var(--card) cubic-bezier(.55,0,.45,1) both}
+.card-stage{position:relative}
+.slide-grid .card-stage canvas.card-ghost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;animation:ghost-out-forward var(--card) ease-in-out both}
 .slide-grid .card-stage canvas.card-ghost[data-direction=back]{animation-name:ghost-out-back}
-.slide-enter .slide-grid canvas:not(.card-ghost){animation:card-in-forward var(--card) cubic-bezier(.2,.7,.2,1) both}
-.slide-enter[data-direction=back] .slide-grid canvas:not(.card-ghost){animation-name:card-in-back}
-.slide-enter .slide-side,.slide-enter>:not(.slide-grid){animation:side-in var(--slow) ease-out both;animation-delay:calc(var(--card) * .45)}
+.slide-enter .slide-grid canvas:not(.card-ghost){animation:card-in var(--card) ease-in-out both}
+.slide-enter .slide-side,.slide-enter>:not(.slide-grid){animation:side-in var(--slow) ease-out both;animation-delay:calc(var(--card) * .4)}
 @keyframes ghost-out-forward{
-0%{transform:translateX(0) rotateY(0) scale(1);opacity:1;filter:none;clip-path:inset(0)}
-8%{transform:translateX(-18px) rotateY(0) scale(1);filter:drop-shadow(-12px 0 var(--acid)) drop-shadow(12px 0 var(--violet));clip-path:inset(6% 0 58% 0)}
-14%{transform:translateX(16px) rotateY(0) scale(1);clip-path:inset(42% 0 18% 0)}
-20%{transform:translateX(-8px) rotateY(0) scale(1);clip-path:inset(70% 0 4% 0)}
-26%{transform:translateX(0) rotateY(0) scale(1);clip-path:inset(0);filter:drop-shadow(-8px 0 var(--acid)) drop-shadow(8px 0 var(--violet))}
-100%{transform:translateX(-55%) rotateY(-80deg) scale(.7);opacity:0;filter:drop-shadow(-24px 0 var(--acid)) drop-shadow(24px 0 var(--violet)) blur(4px);clip-path:inset(0)}}
+0%{opacity:1;transform:translateX(0);filter:none;clip-path:inset(0)}
+5%{transform:translateX(-16px);filter:drop-shadow(-10px 0 var(--acid)) drop-shadow(10px 0 var(--violet));clip-path:inset(6% 0 58% 0)}
+10%{transform:translateX(14px);clip-path:inset(42% 0 18% 0)}
+15%{transform:translateX(-6px);clip-path:inset(70% 0 4% 0)}
+20%{opacity:1;transform:translateX(0);clip-path:inset(0);filter:drop-shadow(-6px 0 var(--acid)) drop-shadow(6px 0 var(--violet))}
+100%{opacity:0;transform:translateX(0);clip-path:inset(0);filter:drop-shadow(-14px 0 var(--acid)) drop-shadow(14px 0 var(--violet))}}
 @keyframes ghost-out-back{
-0%{transform:translateX(0) rotateY(0) scale(1);opacity:1;filter:none;clip-path:inset(0)}
-8%{transform:translateX(18px) rotateY(0) scale(1);filter:drop-shadow(12px 0 var(--acid)) drop-shadow(-12px 0 var(--violet));clip-path:inset(6% 0 58% 0)}
-14%{transform:translateX(-16px) rotateY(0) scale(1);clip-path:inset(42% 0 18% 0)}
-20%{transform:translateX(8px) rotateY(0) scale(1);clip-path:inset(70% 0 4% 0)}
-26%{transform:translateX(0) rotateY(0) scale(1);clip-path:inset(0);filter:drop-shadow(8px 0 var(--acid)) drop-shadow(-8px 0 var(--violet))}
-100%{transform:translateX(55%) rotateY(80deg) scale(.7);opacity:0;filter:drop-shadow(24px 0 var(--acid)) drop-shadow(-24px 0 var(--violet)) blur(4px);clip-path:inset(0)}}
-@keyframes card-in-forward{
-0%,28%{opacity:0;transform:translateX(55%) rotateY(80deg) scale(.7);filter:blur(4px);box-shadow:0 0 0 0 transparent}
-72%{opacity:1;transform:translateX(-2%) rotateY(-8deg) scale(1.03);filter:none;box-shadow:0 0 0 3px var(--acid),0 0 90px var(--acid)}
-84%{transform:translateX(6px) rotateY(2deg) scale(1);filter:drop-shadow(-6px 0 var(--acid)) drop-shadow(6px 0 var(--violet))}
-100%{opacity:1;transform:translateX(0) rotateY(0) scale(1);filter:none;box-shadow:0 0 0 0 transparent}}
-@keyframes card-in-back{
-0%,28%{opacity:0;transform:translateX(-55%) rotateY(-80deg) scale(.7);filter:blur(4px);box-shadow:0 0 0 0 transparent}
-72%{opacity:1;transform:translateX(2%) rotateY(8deg) scale(1.03);filter:none;box-shadow:0 0 0 3px var(--acid),0 0 90px var(--acid)}
-84%{transform:translateX(-6px) rotateY(-2deg) scale(1);filter:drop-shadow(6px 0 var(--acid)) drop-shadow(-6px 0 var(--violet))}
-100%{opacity:1;transform:translateX(0) rotateY(0) scale(1);filter:none;box-shadow:0 0 0 0 transparent}}
-@keyframes side-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+0%{opacity:1;transform:translateX(0);filter:none;clip-path:inset(0)}
+5%{transform:translateX(16px);filter:drop-shadow(10px 0 var(--acid)) drop-shadow(-10px 0 var(--violet));clip-path:inset(6% 0 58% 0)}
+10%{transform:translateX(-14px);clip-path:inset(42% 0 18% 0)}
+15%{transform:translateX(6px);clip-path:inset(70% 0 4% 0)}
+20%{opacity:1;transform:translateX(0);clip-path:inset(0);filter:drop-shadow(6px 0 var(--acid)) drop-shadow(-6px 0 var(--violet))}
+100%{opacity:0;transform:translateX(0);clip-path:inset(0);filter:drop-shadow(14px 0 var(--acid)) drop-shadow(-14px 0 var(--violet))}}
+@keyframes card-in{
+0%,20%{opacity:0;box-shadow:0 0 0 0 transparent}
+75%{opacity:1;box-shadow:0 0 0 2px var(--acid),0 0 60px rgba(198,255,58,.55)}
+100%{opacity:1;box-shadow:0 0 0 0 transparent}}
+@keyframes side-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
