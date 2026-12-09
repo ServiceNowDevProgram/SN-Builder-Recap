@@ -1,6 +1,6 @@
 {
     "name": "builder-recap",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "description": "Builder Recap: a year-in-review for ServiceNow builders",
     "license": "MIT",
     "imports": {
