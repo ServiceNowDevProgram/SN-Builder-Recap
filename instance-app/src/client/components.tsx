@@ -34,7 +34,7 @@ export function useRobots(): RobotAssets | undefined {
     return robots
 }
 
-export function CardCanvas({ input, format }: { input: CardInput; format: 'story' | 'square' }) {
+export function CardCanvas({ input, format, onCanvas }: { input: CardInput; format: 'story' | 'square'; onCanvas?: (canvas: HTMLCanvasElement) => void }) {
     const ref = useRef<HTMLCanvasElement>(null)
     const robots = useRobots()
     useEffect(() => {
@@ -42,7 +42,10 @@ export function CardCanvas({ input, format }: { input: CardInput; format: 'story
         loadCardFonts()
             .catch(() => undefined)
             .then(() => {
-                if (!cancelled && ref.current) paintCard(ref.current, input, format, robots)
+                if (!cancelled && ref.current) {
+                    paintCard(ref.current, input, format, robots)
+                    if (onCanvas) onCanvas(ref.current)
+                }
             })
         return () => {
             cancelled = true

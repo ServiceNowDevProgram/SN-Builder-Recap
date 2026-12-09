@@ -100,12 +100,12 @@ test('genre colors clear 4.5:1 contrast on the card background', () => {
     for (const genre of genresModule.genres) assert.ok(contrast(genre.color, tokens.palette.black) >= 4.5, `${genre.id} ${genre.color}`)
 })
 
-test('post text: up to three variants, at most two hashtags, no em dashes', () => {
+test('post text: up to three variants, the five project hashtags, no em dashes', () => {
     for (const type of types) {
         const variants = postText.postVariants({ ...base, type })
         assert.ok(variants.length >= 1 && variants.length <= 3, type)
         for (const text of variants) {
-            assert.ok((text.match(/#\w+/g) || []).length <= 2, text)
+            assert.deepEqual(text.match(/#\w+/g), ['#ServiceNow', '#BuilderRecap', '#ServiceNowDeveloper', '#ServiceNowDev', '#ServiceNowCommunity'], text)
             assert.ok(!text.includes(String.fromCharCode(0x2014)), text)
         }
     }

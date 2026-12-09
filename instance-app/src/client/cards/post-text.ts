@@ -1,9 +1,9 @@
-// Pre-written post text for each card. Up to three variants, at most two hashtags, no em dashes.
+// Pre-written post text for each card. Up to three variants, the five project hashtags, no em dashes.
 // Each one opens with a fact the card already shows, asks the reader something, and links to the project.
 import { genreInfo, placeLabel } from '../genres'
 import type { CardInput } from './render'
 
-const TAGS = '#ServiceNow #BuilderRecap'
+const TAGS = '#ServiceNow #BuilderRecap #ServiceNowDeveloper #ServiceNowDev #ServiceNowCommunity'
 
 function post(body: string, question: string, shareUrl: string): string {
     const link = shareUrl ? ` Check it here: ${shareUrl}` : ''

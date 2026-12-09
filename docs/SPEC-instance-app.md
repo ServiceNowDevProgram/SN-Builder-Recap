@@ -208,7 +208,7 @@ On reopen: if a complete run exists and the user shared, the app automatically c
 - **Post text:**
   - Up to three variants per card type.
   - Copied to the clipboard and editable before posting.
-  - Written in the maintainer's voice: witty, no hashtag soup, at most two hashtags.
+  - Written in the maintainer's voice: witty, no hashtag soup. One fixed set of five hashtags: #ServiceNow #BuilderRecap #ServiceNowDeveloper #ServiceNowDev #ServiceNowCommunity.
 - **Design:**
   - All design tokens live in one file: colors, type scale, spacing and motion.
   - **Direction:** references only, not prescriptive. The base is the maintainer's developer sub-brand trial deck: near-black backgrounds, acid green and violet as the two signal colors, soft fluid glow gradients between them, thin HUD corner brackets, mono labels in small caps with `//` and `[ ]` markers, and chips for states (filled, outlined, glowing). Story and share cards push further toward the acid poster moodboard: dither and halftone textures, pixel or bitmap display type for big numbers, scanlines, barcodes and coordinate-style microtext, wireframe globes and grids.

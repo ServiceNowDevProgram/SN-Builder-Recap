@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AppState, Constellation, RecapRun } from '../types'
 import { CardActions, CardCanvas, Panel, RobotArt } from '../components'
 import { buildCardInput } from '../lib/card-input'
+import { motion } from '../tokens'
 import { cardAvailable } from '../cards/render'
 import type { CardType } from '../cards/render'
 import { ConstellationView, MatchDetails, SharePanel } from './Social'
@@ -74,11 +75,35 @@ export function Story({ run, shareUrl, constellation, slides, currentId, onCurre
     const indexRef = useRef(index)
     indexRef.current = index
     // Which way the story moved, so the next card enters from that side.
+    // Settled when the slide changes, so re-renders during the animation (auto-play ticks) keep it.
     const shownIndexRef = useRef(index)
-    const direction = index < shownIndexRef.current ? 'back' : 'forward'
-    useEffect(() => {
+    const directionRef = useRef<'forward' | 'back'>('forward')
+    if (index !== shownIndexRef.current) {
+        directionRef.current = index < shownIndexRef.current ? 'back' : 'forward'
         shownIndexRef.current = index
-    }, [index])
+    }
+    const direction = directionRef.current
+
+    // The outgoing card stays on screen as a copy and animates away while the next one comes in.
+    // A detached canvas keeps its pixels, so the last painted card is enough to draw the copy.
+    const paintedCardRef = useRef<{ slideId: string; canvas: HTMLCanvasElement } | null>(null)
+    const [ghost, setGhost] = useState<{ key: string; source: HTMLCanvasElement } | null>(null)
+    const previousSlideIdRef = useRef(slide.id)
+    useLayoutEffect(() => {
+        const previousId = previousSlideIdRef.current
+        previousSlideIdRef.current = slide.id
+        if (previousId === slide.id || reducedMotion) return
+        const painted = paintedCardRef.current
+        setGhost(painted && painted.slideId === previousId ? { key: `${previousId}-${slide.id}`, source: painted.canvas } : null)
+    }, [slide.id])
+    useEffect(() => {
+        if (!ghost) return
+        const timer = setTimeout(() => setGhost(null), motion.card + 200)
+        return () => clearTimeout(timer)
+    }, [ghost])
+    const rememberCanvas = (canvas: HTMLCanvasElement) => {
+        paintedCardRef.current = { slideId: slide.id, canvas }
+    }
 
     useEffect(() => {
         setElapsed(0)
@@ -135,7 +160,7 @@ export function Story({ run, shareUrl, constellation, slides, currentId, onCurre
             </div>
             <div key={slide.id} className="slide slide-enter" data-direction={direction} aria-live="polite">
                 {slide.body}
-                {slide.card && <SlideCard playButton={playButton} run={run} shareUrl={shareUrl} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => { setColor(next); try { window.localStorage.setItem('builderRecap.color', String(next)) } catch (storageError) { /* storage can be blocked */ } }} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
+                {slide.card && <SlideCard ghost={ghost} direction={direction} onCanvas={rememberCanvas} playButton={playButton} run={run} shareUrl={shareUrl} constellation={constellation} slide={slide} variant={variant} onVariant={(next) => { setColor(next); try { window.localStorage.setItem('builderRecap.color', String(next)) } catch (storageError) { /* storage can be blocked */ } }} onOpenChange={setActionsOpen} cardInputReady={!!cardInput} />}
             </div>
             <div className="row story-nav">
                 <button className="btn ghost" disabled={index === 0} onClick={() => onCurrent(slides[index - 1].id)}>Back</button>
@@ -147,12 +172,15 @@ export function Story({ run, shareUrl, constellation, slides, currentId, onCurre
     )
 }
 
-function SlideCard({ playButton, run, shareUrl, constellation, slide, variant, onVariant, onOpenChange, cardInputReady }: { playButton: React.ReactNode; run: RecapRun; shareUrl: string; constellation: Constellation | null; slide: Slide; variant: number; onVariant: (next: number) => void; onOpenChange: (open: boolean) => void; cardInputReady: boolean }) {
+function SlideCard({ ghost, direction, onCanvas, playButton, run, shareUrl, constellation, slide, variant, onVariant, onOpenChange, cardInputReady }: { ghost: { key: string; source: HTMLCanvasElement } | null; direction: string; onCanvas: (canvas: HTMLCanvasElement) => void; playButton: React.ReactNode; run: RecapRun; shareUrl: string; constellation: Constellation | null; slide: Slide; variant: number; onVariant: (next: number) => void; onOpenChange: (open: boolean) => void; cardInputReady: boolean }) {
     const input = slide.card ? buildCardInput(run, slide.card, constellation, variant, shareUrl) : null
     if (!input || !cardInputReady) return <div>{slide.extra}</div>
     return (
         <div className="slide-grid">
-            <CardCanvas input={input} format="story" />
+            <div className="card-stage">
+                <CardCanvas input={input} format="story" onCanvas={onCanvas} />
+                {ghost && <GhostCard key={ghost.key} source={ghost.source} direction={direction} />}
+            </div>
             <div className="slide-side">
                 {slide.extra}
                 <CardActions input={input} variant={variant} onVariant={onVariant} onOpenChange={onOpenChange} />
@@ -160,4 +188,18 @@ function SlideCard({ playButton, run, shareUrl, constellation, slide, variant, o
             </div>
         </div>
     )
+}
+
+// A copy of the card being left, drawn on top of the new one, that plays the exit animation once.
+function GhostCard({ source, direction }: { source: HTMLCanvasElement; direction: string }) {
+    const ref = useRef<HTMLCanvasElement>(null)
+    useLayoutEffect(() => {
+        const canvas = ref.current
+        if (!canvas) return
+        canvas.width = source.width
+        canvas.height = source.height
+        const context = canvas.getContext('2d')
+        if (context) context.drawImage(source, 0, 0)
+    }, [source])
+    return <canvas ref={ref} className="card-ghost" data-direction={direction} aria-hidden="true" />
 }

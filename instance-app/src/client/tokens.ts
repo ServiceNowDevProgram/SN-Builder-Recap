@@ -21,7 +21,7 @@ export const fonts = {
 
 export const type = { micro: 22, label: 28, body: 38, title: 84, hero: 190 }
 export const spacing = { page: 72, gap: 36 }
-export const motion = { fast: 160, normal: 320, slow: 640 }
+export const motion = { fast: 160, normal: 320, slow: 640, card: 1200 }
 
 export const cardFormats = {
     story: { width: 1080, height: 1920 },
@@ -30,5 +30,5 @@ export const cardFormats = {
 export type CardFormat = keyof typeof cardFormats
 
 export function cssVariables(): string {
-    return `:root{--black:${palette.black};--ink:${palette.ink};--panel:${palette.panel};--line:${palette.line};--acid:${palette.acid};--violet:${palette.violet};--lilac:${palette.lilac};--lime:${palette.lime};--text:${palette.text};--muted:${palette.muted};--font-display:${fonts.display};--font-mono:${fonts.mono};--fast:${motion.fast}ms;--normal:${motion.normal}ms;--slow:${motion.slow}ms}`
+    return `:root{--black:${palette.black};--ink:${palette.ink};--panel:${palette.panel};--line:${palette.line};--acid:${palette.acid};--violet:${palette.violet};--lilac:${palette.lilac};--lime:${palette.lime};--text:${palette.text};--muted:${palette.muted};--font-display:${fonts.display};--font-mono:${fonts.mono};--fast:${motion.fast}ms;--normal:${motion.normal}ms;--slow:${motion.slow}ms;--card:${motion.card}ms}`
 }

@@ -108,3 +108,8 @@ Apps cannot create records in `sysevent_queue` at runtime (create access is off 
 
 - **Decision:** every card shows the project short link in the footer, without `https://`, in the accent color. The pre-written post text keeps the full `https://` link so it is clickable. Both come from `x_snc_bldrecap.share_url`; empty removes the link from cards and posts.
 - **Why:** a shared card is the main way someone discovers the app, so it should say where to get it.
+
+## Five hashtags on the post text
+
+- **Decision:** every pre-written post ends with `#ServiceNow #BuilderRecap #ServiceNowDeveloper #ServiceNowDev #ServiceNowCommunity`, replacing the two-hashtag limit.
+- **Why:** the maintainer asked for the developer and community tags so posts reach those feeds. The set is fixed, not per card, so it never turns into hashtag soup.
