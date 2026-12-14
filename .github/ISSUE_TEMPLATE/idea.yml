@@ -1,0 +1,38 @@
+name: Idea
+description: A new stat, card, genre or place family, or a copy tweak
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Keep in mind the ground rules: nothing identifying leaves the instance, queries stay bounded, and there is exactly one custom table. Ideas that need more than that are still fine to post, they just need a good argument.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of idea is it?
+      options:
+        - New or changed stat
+        - New or changed card
+        - Copy or wording
+        - Matching or constellation
+        - Docs
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: If it is about where something is classified, name the platform table or scope prefix, not your own records or custom tables.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it helps
+      description: Who benefits, and what do they see differently?
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Does it touch data or the payload?
+      description: If it needs a new field in the shared payload or a new table read, say so. Both need a contract change.

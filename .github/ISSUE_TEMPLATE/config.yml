@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security or privacy problem (private)
+    url: https://github.com/ServiceNowDevProgram/SN-Builder-Recap/security/advisories/new
+    about: Anything that could identify a person or an instance, or that lets someone touch another person's data. Please do not open a public issue.

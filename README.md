@@ -248,7 +248,7 @@ cd instance-app && npm test           # analysis (16) and cards (5)
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep to the privacy rules in `CLAUDE.md`: nothing identifying leaves the instance, no syslog, bounded queries, no em dashes. Run all test suites before opening a PR.
+Issues are welcome from everyone. Pull requests are limited to collaborators. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report bugs and ideas, what to keep out of an issue, and the rules collaborators follow.
 
 ## License and robot art
 

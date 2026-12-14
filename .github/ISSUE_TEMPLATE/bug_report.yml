@@ -1,0 +1,76 @@
+name: Bug report
+description: Something broke, looks wrong, or counted wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please keep identifying data out: no instance names or URLs, user names, emails, sys_ids, record names, custom table or scope names, and never your twin token. Write `<your-instance>` instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - Install or import of the update set
+        - Preflight check
+        - Analysis (progress, stuck, failed stage)
+        - Story or numbers
+        - Cards or PNG download
+        - Sharing, matching or Twinsies
+        - Constellation
+        - Your data (delete, token, purge)
+        - Docs or README
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Builder Recap version
+      description: Shown in the app footer, or the release you installed.
+      placeholder: "1.0.5"
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: ServiceNow release family
+      placeholder: "Brazil"
+    validations:
+      required: true
+  - type: dropdown
+    id: instance-type
+    attributes:
+      label: Instance type
+      options:
+        - Personal developer instance
+        - Dev or sandbox instance
+        - Production instance
+        - Not sure
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the app
+        2. ...
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Error messages, counts or screenshots
+      description: Paste error text, stage names, row counts or timings. Check screenshots for names before you attach them.
+      render: shell
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed instance names, user names, sys_ids, custom table or scope names and my twin token from this report.
+          required: true
