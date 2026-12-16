@@ -12,6 +12,7 @@ Test what a regular user gets. Download `builder_recap_1_0_6.xml` from the lates
 2. Preview, resolve any problems, commit.
 3. Expected: scope `x_snc_bldrecap` exists, one table `x_snc_bldrecap_run`, role `x_snc_bldrecap.user`, UI page `x_snc_bldrecap_recap.do`, REST API `recap`, Script Action `Builder Recap: run stage`, daily job, and the `x_snc_bldrecap.*` properties.
 4. Record: preview problems, anything skipped, anything the instance renamed.
+5. If the app opens with "Requested URI does not represent any resource", the REST API is not routed yet. Run `/cache.do`, reload, retry, and run `/cache.do` once more if it still fails. Record how many passes it took.
 
 If it fails: note the exact preview error, then update `docs/VERIFICATION.md` (V15) and the README install section.
 

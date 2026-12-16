@@ -68,6 +68,8 @@ Builder Recap is a scoped app. Install it on a **development instance**, not pro
 5. Reload the browser tab so the navigator picks up the new menu.
 6. Open `/x_snc_bldrecap_recap.do` (or find "Builder Recap" in the application navigator). A short preflight check tells you if anything is missing, then you press start.
 
+**If the page says "Requested URI does not represent any resource"** right after install, the instance has not picked up the new REST API yet. Open `/cache.do` and run it again, reload the tab, and try once more. One extra pass has been needed on a fresh developer instance.
+
 **The year is pinned.** This release analyzes 2026 and stops at the end of 2026, whenever you run it. To pick another year, set `x_snc_bldrecap.analysis_year`; empty means the current year, or the previous one during January.
 
 You need the `x_snc_bldrecap.user` role (admins have it automatically). Matching and sharing are optional and need outbound HTTPS from the instance. The recap itself works without it.
