@@ -187,6 +187,10 @@ declare global {
                         table: 'sys_properties'
                         id: 'f52dc5e5583f4cf5896deb7934a11f87'
                     }
+                    'prop-shipped': {
+                        table: 'sys_properties'
+                        id: '6782e88a6b944e888075ac277d2b294f'
+                    }
                     'prop-timeout': {
                         table: 'sys_properties'
                         id: '4422fd142d954e0d81aad7192d15fd74'
@@ -231,6 +235,10 @@ declare global {
                     'read-sys_update_set': {
                         table: 'sys_scope_privilege'
                         id: '0a233cd864384d219afa93f2671db2c1'
+                    }
+                    'read-sys_upgrade_history': {
+                        table: 'sys_scope_privilege'
+                        id: '1f8960b696d04b5c875d79b6e52f3d8a'
                     }
                     'read-sysauto_script': {
                         table: 'sys_scope_privilege'
@@ -380,6 +388,10 @@ declare global {
                     'src_server_lib_run-store_ts': {
                         table: 'sys_module'
                         id: '8191758bc33e4fdaae6738929336c0b5'
+                    }
+                    src_server_lib_shipped_ts: {
+                        table: 'sys_module'
+                        id: '26ff6d5a3cd648cb971b3968a4af9969'
                     }
                     src_server_lib_time_ts: {
                         table: 'sys_module'

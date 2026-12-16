@@ -1,5 +1,6 @@
 import { GlideRecord } from '@servicenow/glide'
 import { readInt } from '../lib/props.ts'
+import { keepQuery } from '../lib/shipped.ts'
 import type { RunResults, StageOutcome } from '../lib/types.ts'
 
 export const SCRIPT_TABLES = ['sys_script', 'sys_script_include', 'sys_script_client', 'sysauto_script', 'sys_ui_action']
@@ -29,6 +30,8 @@ export function runCodeHabits(results: RunResults): StageOutcome {
         scripts.addQuery('sys_created_by', meta.userName)
         scripts.addQuery('sys_created_on', '>=', meta.windowStart)
         scripts.addQuery('sys_created_on', '<', meta.windowEnd)
+        scripts.addEncodedQuery(keepQuery(meta.shippedFilter || 'off'))
+        if (meta.builtSince) scripts.addQuery('sys_created_on', '>=', meta.builtSince)
         scripts.setLimit(cap - scanned)
         scripts.query()
         while (scripts.next()) {

@@ -1,4 +1,5 @@
 import { GlideAggregate } from '@servicenow/glide'
+import { keepQuery } from '../lib/shipped.ts'
 import type { RunResults, StageOutcome } from '../lib/types.ts'
 import { SCRIPT_TABLES } from './code-habits.ts'
 
@@ -6,7 +7,8 @@ function startsWithAny(className: string, prefixes: string[]): boolean {
     return prefixes.some((prefix) => className.indexOf(prefix) === 0)
 }
 
-// Counts what the user created, by class, one bounded aggregate per scan chunk.
+// Counts what the user created, by class, one bounded aggregate per scan chunk. Shipped content is left out
+// the same way as in the scan.
 export function runLowCode(results: RunResults): StageOutcome {
     const { meta } = results
     const created: { [className: string]: number } = {}
@@ -17,6 +19,8 @@ export function runLowCode(results: RunResults): StageOutcome {
         aggregate.addQuery('sys_created_by', '=', meta.userName)
         aggregate.addQuery('sys_created_on', '>=', chunk[0])
         aggregate.addQuery('sys_created_on', '<', chunk[1])
+        aggregate.addEncodedQuery(keepQuery(meta.shippedFilter || 'off'))
+        if (meta.builtSince) aggregate.addQuery('sys_created_on', '>=', meta.builtSince)
         aggregate.query()
         while (aggregate.next()) {
             const className = aggregate.getValue('sys_class_name')

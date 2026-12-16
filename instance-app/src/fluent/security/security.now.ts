@@ -81,4 +81,6 @@ CrossScopePrivilege({ $id: Now.ID['read-sys_script_client'], operation: 'read', 
 CrossScopePrivilege({ $id: Now.ID['read-sysauto_script'], operation: 'read', status: 'allowed', targetName: 'sysauto_script', targetScope: 'global', targetType: 'sys_db_object' })
 CrossScopePrivilege({ $id: Now.ID['read-sys_ui_action'], operation: 'read', status: 'allowed', targetName: 'sys_ui_action', targetScope: 'global', targetType: 'sys_db_object' })
 CrossScopePrivilege({ $id: Now.ID['read-sysevent_queue'], operation: 'read', status: 'allowed', targetName: 'sysevent_queue', targetScope: 'global', targetType: 'sys_db_object' })
+// Only to find when the instance was set up, for the admin cutoff (lib/shipped.ts). Unreadable means no cutoff.
+CrossScopePrivilege({ $id: Now.ID['read-sys_upgrade_history'], operation: 'read', status: 'allowed', targetName: 'sys_upgrade_history', targetScope: 'global', targetType: 'sys_db_object' })
 CrossScopePrivilege({ $id: Now.ID['read-sysevent_register'], operation: 'read', status: 'allowed', targetName: 'sysevent_register', targetScope: 'global', targetType: 'sys_db_object' })

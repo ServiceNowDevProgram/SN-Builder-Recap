@@ -50,7 +50,7 @@ Status: **done**, **partial** (answered here, needs a follow-up elsewhere), **op
 - **`sys_metadata` can be read** with a privilege record, and it carries the last updater (`sys_updated_by`), the creator (`sys_created_by`), the timestamps and `sys_class_name`.
 - **Decision:** the analyzer reads `sys_metadata` and classifies by `sys_class_name` with the longest-prefix taxonomy. See `docs/DECISIONS.md` ("Data source").
 - **Consequence for counting:** `sys_metadata` holds one row per record, so the unit is the **record-day** (one record touched on one day by one person), not raw saves. Activity minutes (distinct minutes with a touch) feed the rhythm buckets. Both are explained in the README.
-- The app ships 10 read privilege records (`sys_metadata`, `sys_scope`, `sys_update_set`, `sys_script`, `sys_script_include`, `sys_script_client`, `sysauto_script`, `sys_ui_action`, `sysevent_queue`, `sysevent_register`). Of these, `sysevent_queue` and `sysevent_register` stay unreadable from the scope, so preflight does not read them (see V11).
+- The app ships 11 read privilege records (`sys_metadata`, `sys_scope`, `sys_update_set`, `sys_upgrade_history` (added later for the admin cutoff), `sys_script`, `sys_script_include`, `sys_script_client`, `sysauto_script`, `sys_ui_action`, `sysevent_queue`, `sysevent_register`). Of these, `sysevent_queue` and `sysevent_register` stay unreadable from the scope, so preflight does not read them (see V11).
 - `now-sdk` generates only one privilege record from a loop, so they are written out one by one.
 
 ## V6: Restricted Caller Access (partial)
@@ -139,6 +139,26 @@ Tested on Australia and Brazil. Older releases were not tested, because no older
 
 - A background job saved `mb_dashboard_stats` every 10 minutes **as `admin`**: 8,640 version rows in November. On a PDI, where the developer usually is `admin`, this would land in their recap. `mb_` (MetricBase) is on the ignore list, along with `sys_metadata_delete` and runtime-created privilege records.
 - `system` created 35,512 of 44,480 November version rows (upgrades, plugins). Attribution by user name excludes them.
+
+## PDI admin noise (done)
+
+Measured on 2026-12-15 on a developer instance (PDI) where nothing was built (Builder Recap was installed, run and deleted a few times), so every row is noise. Rows are `sys_metadata` with `sys_updated_by=admin` in 2026, grouped by the class of `sys_package`:
+
+| Package | Rows |
+|---------|------|
+| Plugin (`sys_plugins`) | 8,262 |
+| Store app (`sys_store_app`) | 8,153 |
+| Empty package (as REST shows it) | 738 |
+| App developed on the instance (`sys_app`) | 350 |
+| Global | 11 |
+
+- 16,725 of 17,514 rows (96%) are shipped content, spread from January to September, matching release build dates rather than anything done on the PDI. Rows by `sys_created_by=admin` look the same (12,901 rows, at least 12,032 of them shipped).
+- Of the 738 empty-package rows the filter keeps 401. The rest sit in Store app scopes, plus 149 Now Assist mapping rows whose package and dates the REST API hides through field ACLs; the database-level condition sees their real package and treats them as shipped.
+- Most kept empty-package rows are out-of-box child records (Flow Designer inputs and outputs, dashboard migration scripts). They cannot be told apart from real work by package alone: on the verification instance, 13,059 of 77,594 non-admin 2026 rows (17%) have an empty package, including `sys_dictionary`. So empty packages are kept for everyone except `admin`.
+- Filter levels against the 17,514 rows (Builder Recap's own 353 always excluded): `standard` keeps 437 and leaves out 16,725, `strict` keeps 36 and leaves out 17,126. Each adds up to the total. The 36 are mostly property records plus a handful of scripts.
+- After the first update-set install and run on the PDI: the dot-walked conditions run fine from the app scope, with no read privilege on `sys_package`. The run showed September as the busiest month from the 36 leftovers, whose dates predate the PDI. The PDI's oldest `sys_upgrade_history` entry is from 2026-11-19, the image it was built from; with that as a cutoff, 4 records remain (property records and an ECC authorization policy from the days Builder Recap was installed).
+- **Query gotcha:** a dot-walked `sys_package.sys_class_name!=...` also drops rows with an empty package. Keep and drop counts only add up to the total with explicit `ISEMPTY` alternatives.
+- **Decision:** see DECISIONS, "Shipped content is left out for `admin`".
 
 ## Pending, summary
 

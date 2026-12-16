@@ -16,7 +16,7 @@ export function activeQueueName(): string | undefined {
     queue.query()
     return queue.next() ? QUEUE_NAME : undefined
 }
-export const APP_VERSION = '1.0.5'
+export const APP_VERSION = '1.0.6'
 
 const DEFAULTS: { [name: string]: string } = {
     endpoint_url: '',
@@ -30,7 +30,8 @@ const DEFAULTS: { [name: string]: string } = {
     request_timeout_ms: '15000',
     github_url: 'https://github.com/your-org/builder-recap',
     share_url: 'https://devlink.sn/builderrecap',
-    min_release_family: 'Australia'
+    min_release_family: 'Australia',
+    shipped_content_filter: 'admin'
 }
 
 export function readString(shortName: string): string {

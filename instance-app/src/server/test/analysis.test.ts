@@ -9,6 +9,7 @@ import { assembleResults } from '../lib/assemble.ts'
 import { buildPayload } from '../lib/payload-builder.ts'
 import { buildChunks, dayCountOfYear, formatUtcDateTime, localParts, parseUtcDateTime, resolveAnalysisYear } from '../lib/time.ts'
 import { validatePayload } from '../contract/payload.js'
+import { keepQuery, leftOutQuery, parseShippedFilterMode, resolveShippedFilterLevel, updateSetKeepQuery } from '../lib/shipped.ts'
 import type { RunResults } from '../lib/types.ts'
 
 const classifier = createClassifier(taxonomy)
@@ -194,4 +195,32 @@ test('leak test: planted scope, record and user names never reach the payload or
     })
     // Local results hold a record id and a genre id for top tracks, but never names, scopes, users, tables or update sets.
     ;[planted.scope, planted.record, planted.user, planted.updateSet, planted.table].forEach((secret) => assert.ok(!serializedResults.includes(secret), `results leaked: ${secret}`))
+})
+
+test('shipped content filter: levels, admin default and the empty-reference rule', () => {
+    assert.equal(parseShippedFilterMode('always'), 'always')
+    assert.equal(parseShippedFilterMode(' OFF '), 'off')
+    assert.equal(parseShippedFilterMode(''), 'admin')
+    assert.equal(parseShippedFilterMode('sometimes'), 'admin')
+    assert.equal(resolveShippedFilterLevel('admin', 'admin'), 'strict')
+    assert.equal(resolveShippedFilterLevel('admin', 'jane.builder'), 'off')
+    assert.equal(resolveShippedFilterLevel('always', 'jane.builder'), 'standard')
+    assert.equal(resolveShippedFilterLevel('always', 'admin'), 'strict')
+    assert.equal(resolveShippedFilterLevel('off', 'admin'), 'off')
+    // Builder Recap's own records never count, whatever the level.
+    for (const level of ['off', 'standard', 'strict'] as const) {
+        assert.ok(keepQuery(level).startsWith('sys_scope.scope!=x_snc_bldrecap^ORsys_scopeISEMPTY'), level)
+    }
+    assert.equal(keepQuery('off'), 'sys_scope.scope!=x_snc_bldrecap^ORsys_scopeISEMPTY')
+    // A dot-walked "!=" drops rows with an empty reference, so standard keeps empty packages explicitly.
+    assert.match(keepQuery('standard'), /sys_package\.sys_class_nameNOT INsys_plugins,sys_store_app\^ORsys_packageISEMPTY/)
+    assert.match(keepQuery('standard'), /sys_scope\.sys_class_name!=sys_store_app\^ORsys_scopeISEMPTY$/)
+    // Strict drops empty packages on purpose.
+    assert.match(keepQuery('strict'), /\^sys_packageISNOTEMPTY\^sys_package\.sys_class_nameNOT INsys_plugins,sys_store_app\^/)
+    assert.equal(leftOutQuery('off'), '')
+    assert.equal(leftOutQuery('standard'), 'sys_package.sys_class_nameINsys_plugins,sys_store_app^ORsys_scope.sys_class_name=sys_store_app^sys_scope.scope!=x_snc_bldrecap^ORsys_scopeISEMPTY')
+    assert.ok(leftOutQuery('strict').startsWith('sys_packageISEMPTY^ORsys_package.sys_class_nameIN'))
+    assert.equal(emptyScan().shippedRecords, 0)
+    assert.equal(updateSetKeepQuery('off'), 'application.scope!=x_snc_bldrecap^ORapplicationISEMPTY')
+    assert.equal(updateSetKeepQuery('strict'), 'application.scope!=x_snc_bldrecap^ORapplicationISEMPTY^application.sys_class_name!=sys_store_app^ORapplicationISEMPTY')
 })

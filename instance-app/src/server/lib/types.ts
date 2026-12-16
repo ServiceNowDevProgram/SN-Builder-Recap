@@ -1,3 +1,4 @@
+import type { ShippedFilterLevel } from './shipped.ts'
 // Shapes shared by the stages, the payload builder and the REST API.
 
 export type RunStatus = 'queued' | 'running' | 'complete' | 'failed' | 'cancelled' | 'purged'
@@ -27,6 +28,8 @@ export interface ScanResults {
     truncated: boolean
     recordDays: number
     ignoredRows: number
+    // Records left out as shipped content, counted by last update in the year.
+    shippedRecords: number
     buildDays: Counts
     placeDays: Counts
     monthGenreDays: Counts[]
@@ -109,6 +112,11 @@ export interface RunMeta {
     chunks: string[][]
     timeZone: TimeZoneInfo
     minRecordDaysToShare: number
+    // Which shipped content filter level this run applies (lib/shipped.ts). Fixed when the run starts.
+    // Missing on runs started before the filter existed, which read as "off".
+    shippedFilter?: ShippedFilterLevel
+    // With the strict level only: when the instance was set up (UTC). Nothing before it was built here.
+    builtSince?: string
 }
 
 export interface RunResults {

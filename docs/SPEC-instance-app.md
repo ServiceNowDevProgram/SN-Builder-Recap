@@ -15,7 +15,7 @@
 | Property | Default | Purpose |
 |----------|---------|---------|
 | `x_snc_bldrecap.endpoint_url` | Worker URL | Matching service base URL |
-| `x_snc_bldrecap.analysis_year` | empty | Analysis year. Empty means the contract default (previous year during January, current year otherwise) |
+| `x_snc_bldrecap.analysis_year` | `2026` | Analysis year, pinned per release so a recap run any time in 2027 still covers exactly 2026. Empty means the contract default (previous year during January, current year otherwise) |
 | `x_snc_bldrecap.results_retention_days` | 30 | Days after `completed_at` before local results and payload are purged |
 | `x_snc_bldrecap.min_saves_to_share` | 20 | Minimum activity before sharing |
 | `x_snc_bldrecap.min_saves_per_era` | 10 | Minimum saves for a month to count as an era |
@@ -25,6 +25,7 @@
 | `x_snc_bldrecap.request_timeout_ms` | 15000 | Outbound REST timeout |
 | `x_snc_bldrecap.github_url` | repo URL | "How it works" link |
 | `x_snc_bldrecap.share_url` | short link to the project | added to the pre-written post text; empty leaves it out |
+| `x_snc_bldrecap.shipped_content_filter` | `admin` | Leave out shipped content: `admin` (only for the `admin` account), `always` (plugin and Store app records for everyone), or `off`. Records with no package are left out for `admin` only |
 
 ## 3. The one table: `x_snc_bldrecap_run`
 
@@ -111,7 +112,7 @@ Stages:
   Each archetype has a one-line description and two or three copy variants in the same file, written in the copy voice from section 10.
 
 - **Attribution:** only version rows with `sys_created_by` equal to the user name are counted (V1). `sys_update_xml` isn't used for counts: it keeps only the last editor and loses 60 to 85% of saves (V2). Attribution excludes `system`, `maint` and plugin-authored records automatically.
-- **PDI noise:** on a PDI the developer is usually `admin`, and background jobs running as `admin` save records too (V12 found MetricBase every 10 minutes). The ignore list removes the known ones, and record-days blunt the rest.
+- **PDI noise:** on a PDI the developer is usually `admin`, and background jobs running as `admin` save records too (V12 found MetricBase every 10 minutes). The ignore list removes the known ones, and record-days blunt the rest. The bigger noise is shipped content: plugin and Store app records keep the author and timestamps they were built with, which on a PDI is mostly `admin` and spread across the year. For `admin` (property `shipped_content_filter`), `scan`, `low_code` and `code_habits` leave out records whose package is a plugin or Store app, whose scope is a Store app, or that have no package, and anything dated before the instance was set up (oldest `sys_upgrade_history` entry, read in `prepare`). The summary slide states how many were left out, How it works explains why, and a run that finds nothing says so on the landing screen. Builder Recap's own scope is left out for everyone: installing it is not building it.
 - **SDK-deployed work (V18):** `now-sdk install` does create version rows credited to the developer, but each install re-saves every file. Record-days keep a daily deploy habit from swamping the mix. The SDK's own classes are mapped: `sys_ux_lib_asset` and `sys_ui_page` to `ui_punk`, `sys_module` to `si_jazz`.
 - **What the instance remembers:** history covers only this instance. PDIs get reclaimed and dev instances get cloned over, which erases it. The landing copy says the recap covers "what this instance remembers about your year".
 - **Teasers:** teaser numbers come from completed stages, so the waiting screen shows real data.

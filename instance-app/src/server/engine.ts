@@ -1,5 +1,6 @@
 import { GlideDateTime, GlideRecord, gs } from '@servicenow/glide'
-import { activeQueueName, readInt, RUN_TABLE, STAGE_EVENT } from './lib/props.ts'
+import { activeQueueName, readInt, readString, RUN_TABLE, STAGE_EVENT } from './lib/props.ts'
+import { parseShippedFilterMode, resolveShippedFilterLevel } from './lib/shipped.ts'
 import { addDaysUtc, loadRunById, nowUtc, readResults, readStageLog } from './lib/run-store.ts'
 import { buildChunks, dayCountOfYear, formatUtcDateTime, resolveAnalysisYear } from './lib/time.ts'
 import type { RunResults, StageId, StageLogEntry, StageOutcome, TimeZoneInfo } from './lib/types.ts'
@@ -44,7 +45,8 @@ export function startRun(userId: string, userName: string, showCode: boolean): G
             chunkMode: 'month',
             chunks: buildChunks(windowStart, windowEnd, 'month'),
             timeZone: computeTimeZone(year),
-            minRecordDaysToShare: readInt('min_saves_to_share')
+            minRecordDaysToShare: readInt('min_saves_to_share'),
+            shippedFilter: resolveShippedFilterLevel(parseShippedFilterMode(readString('shipped_content_filter')), userName)
         },
         scan: null,
         codeHabits: null,

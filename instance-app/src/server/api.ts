@@ -77,6 +77,7 @@ function publicResults(results: RunResults | null) {
         windowEnd: results.meta.windowEnd,
         timeZoneName: results.meta.timeZone.name,
         chunkMode: results.meta.chunkMode,
+        shippedFilter: results.meta.shippedFilter || 'off',
         scan: results.scan,
         codeHabits: results.codeHabits,
         lowCode: results.lowCode,
@@ -119,6 +120,7 @@ function buildState(run: GlideRecord | null) {
             lastMatch: parseJson(run.getValue('last_match'), null),
             lastMatchCheckedAt: run.getValue('last_match_checked_at'),
             payload: run.getValue('payload'),
+            minRecordDaysToShare: config.minRecordDaysToShare,
             canShare: status === 'complete' && run.getValue('payload') !== '' && recordDays >= config.minRecordDaysToShare,
             results: publicResults(results),
             topTracks: results && status === 'complete' ? resolveTopTracks(results) : []

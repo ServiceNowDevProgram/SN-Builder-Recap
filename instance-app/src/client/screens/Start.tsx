@@ -1,7 +1,18 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../lib/api'
-import type { AppState, PreflightCheck } from '../types'
+import type { AppState, PreflightCheck, RecapRun } from '../types'
 import { ErrorNote, Panel, RobotArt } from '../components'
+
+// A finished run with no activity has no story. Say so instead of silently showing the start screen again.
+function EmptyYearNote({ run }: { run: RecapRun }) {
+    const shipped = (run.results && run.results.scan && run.results.scan.shippedRecords) || 0
+    return (
+        <div role="status">
+            <p><strong>Your last run found nothing you built in {run.year} on this instance.</strong> Either it is a quiet instance, or your work lives somewhere else.</p>
+            {shipped > 0 && <p className="muted">It did find {shipped.toLocaleString()} records with your name on them that came with the platform, plugins and Store apps. Those do not count. If you built somewhere else this year, run it there, or with the account you build with.</p>}
+        </div>
+    )
+}
 
 export function Landing({ state, onState }: { state: AppState; onState: (next: AppState) => void }) {
     const [checks, setChecks] = useState<PreflightCheck[] | null>(null)
@@ -47,6 +58,7 @@ export function Landing({ state, onState }: { state: AppState; onState: (next: A
                 <p>Your year on the platform, as a story. It reads who touched which records and when, sorts that into genres, and hands you a card or two to post.</p>
                 <p>The analysis runs on this instance, in the background, in small bounded chunks. You can close the tab. It covers what this instance remembers about your year, so work done elsewhere does not show up.</p>
                 <p>Sharing is optional and happens only when you press the button. Local results are readable by admins on this instance and are deleted {state.config.retentionDays} days after the run finishes. This app adds 1 custom table.</p>
+                {state.run && state.run.status === 'complete' && !(state.run.results && state.run.results.assembled) && <EmptyYearNote run={state.run} />}
                 {state.run && state.run.status === 'failed' && <p className="muted">The last run failed: {state.run.errorMessage}</p>}
                 {state.run && state.run.status === 'cancelled' && <p className="muted">The last run was cancelled.</p>}
                 {state.run && state.run.status === 'purged' && <p className="muted">Your last results were purged. Run it again if you want them back.</p>}

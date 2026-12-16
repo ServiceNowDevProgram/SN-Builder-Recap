@@ -10,6 +10,8 @@ export function HowItWorks({ state, onBack }: { state: AppState; onBack: () => v
             <Panel>
                 <h2>What is analysed</h2>
                 <p>Builder Recap looks at platform metadata for your year: which records you last updated or created, when, and what kind of record they are. It sorts them into 18 genres and a few places, and builds an activity rhythm. It never reads record contents, with one exception: your own scripts are scanned for a few habits like length and gs.log calls. It never writes to syslog.</p>
+                <p>Signed in as admin? Plugins and Store apps install records that keep the author they were built with, and on a PDI that author is usually admin. So when you run Builder Recap as admin, records that belong to a plugin or a Store app are left out, and so are records with no package, which on a fresh PDI are out-of-box leftovers, and anything dated before the instance was set up (its oldest upgrade history entry). Your story says how many. Your own edits to out-of-box records go with them, and so do child records like flow inputs, though the flows themselves still count. An admin can change this with the x_snc_bldrecap.shipped_content_filter property: admin (the default), always (plugin and Store app records for everyone, empty packages still only for admin), or off.</p>
+                <p>Builder Recap's own records never count, for anyone. Installing it is not building it.</p>
                 <p>Queries are bounded to the analysis year, chunked by month, and capped. The work runs in the background, never inside your page load.</p>
             </Panel>
             <Panel>

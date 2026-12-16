@@ -1,8 +1,10 @@
-import { GlideRecord } from '@servicenow/glide'
+import { GlideAggregate, GlideRecord } from '@servicenow/glide'
 import { classifier, GENRE_ORDER, genreLabel } from '../lib/context.ts'
 import { applyRows, rankKeys } from '../lib/analysis.ts'
 import type { ScanRow } from '../lib/analysis.ts'
 import { readInt } from '../lib/props.ts'
+import { keepQuery, leftOutQuery } from '../lib/shipped.ts'
+import type { ShippedFilterLevel } from '../lib/shipped.ts'
 import type { RunResults, StageOutcome } from '../lib/types.ts'
 
 const SCOPE_LOOKUP_BATCH = 100
@@ -31,7 +33,7 @@ interface RawRow {
     modCount: number
 }
 
-function readChunk(userName: string, chunk: string[], kind: 'created' | 'updated', limit: number): RawRow[] {
+function readChunk(userName: string, chunk: string[], kind: 'created' | 'updated', limit: number, filterLevel: ShippedFilterLevel, builtSince: string): RawRow[] {
     const byField = kind === 'updated' ? 'sys_updated_by' : 'sys_created_by'
     const onField = kind === 'updated' ? 'sys_updated_on' : 'sys_created_on'
     const rows: RawRow[] = []
@@ -39,6 +41,8 @@ function readChunk(userName: string, chunk: string[], kind: 'created' | 'updated
     metadata.addQuery(byField, userName)
     metadata.addQuery(onField, '>=', chunk[0])
     metadata.addQuery(onField, '<', chunk[1])
+    metadata.addEncodedQuery(keepQuery(filterLevel))
+    if (builtSince) metadata.addQuery(onField, '>=', builtSince)
     metadata.setLimit(limit)
     metadata.query()
     while (metadata.next()) {
@@ -54,6 +58,25 @@ function readChunk(userName: string, chunk: string[], kind: 'created' | 'updated
     return rows
 }
 
+function countUpdated(userName: string, chunk: string[], encodedQuery: string, before: string): number {
+    const counter = new GlideAggregate('sys_metadata')
+    counter.addAggregate('COUNT', 'sys_id')
+    counter.addQuery('sys_updated_by', '=', userName)
+    counter.addQuery('sys_updated_on', '>=', chunk[0])
+    counter.addQuery('sys_updated_on', '<', before && before < chunk[1] ? before : chunk[1])
+    counter.addEncodedQuery(encodedQuery)
+    counter.query()
+    return counter.next() ? parseInt(counter.getAggregate('COUNT', 'sys_id'), 10) || 0 : 0
+}
+
+// Counts the records in this chunk that the filter left out, by last update, so each record counts once:
+// shipped records, plus records that pass the filter but predate the instance (strict level only).
+function countLeftOut(userName: string, chunk: string[], filterLevel: ShippedFilterLevel, builtSince: string): number {
+    const shipped = countUpdated(userName, chunk, leftOutQuery(filterLevel), '')
+    const beforeSetup = builtSince && builtSince > chunk[0] ? countUpdated(userName, chunk, keepQuery(filterLevel), builtSince) : 0
+    return shipped + beforeSetup
+}
+
 // One chunk per invocation. Reads sys_metadata rows the user last updated, plus rows the user created,
 // reading only class, scope, timestamps and the mod count.
 export function runScan(results: RunResults): StageOutcome {
@@ -62,8 +85,11 @@ export function runScan(results: RunResults): StageOutcome {
     const chunk = meta.chunks[scan.chunkIndex]
     const maxRows = readInt('max_scan_rows')
     const remaining = Math.max(maxRows - scan.rowsRead, 0)
-    const updatedRows = readChunk(meta.userName, chunk, 'updated', remaining)
-    const createdRows = readChunk(meta.userName, chunk, 'created', Math.max(remaining - updatedRows.length, 0))
+    const filterLevel = meta.shippedFilter || 'off'
+    const builtSince = meta.builtSince || ''
+    const updatedRows = readChunk(meta.userName, chunk, 'updated', remaining, filterLevel, builtSince)
+    const createdRows = readChunk(meta.userName, chunk, 'created', Math.max(remaining - updatedRows.length, 0), filterLevel, builtSince)
+    if (filterLevel !== 'off') scan.shippedRecords = (scan.shippedRecords || 0) + countLeftOut(meta.userName, chunk, filterLevel, builtSince)
     const rawRows = updatedRows.concat(createdRows)
     const scopeCache: { [id: string]: string } = { global: 'global' }
     resolveScopes(Array.from(new Set(rawRows.map((row) => row.scopeId))), scopeCache)

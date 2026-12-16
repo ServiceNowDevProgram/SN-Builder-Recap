@@ -1,10 +1,12 @@
 import { GlideRecord } from '@servicenow/glide'
+import { updateSetKeepQuery } from '../lib/shipped.ts'
 import type { RunResults, StageOutcome } from '../lib/types.ts'
 
 const SET_CAP = 5000
 const TESTISH_NAME = /test|asdf|fix|temp/i
 
-// Counts only. Update set names are matched against a pattern and never stored.
+// Counts only. Update set names are matched against a pattern and never stored. Same exclusions as the
+// metadata stages: Builder Recap's own sets never count (lib/shipped.ts).
 export function runUpdateSets(results: RunResults): StageOutcome {
     const { meta } = results
     let created = 0
@@ -13,6 +15,8 @@ export function runUpdateSets(results: RunResults): StageOutcome {
     updateSets.addQuery('sys_created_by', meta.userName)
     updateSets.addQuery('sys_created_on', '>=', meta.windowStart)
     updateSets.addQuery('sys_created_on', '<', meta.windowEnd)
+    updateSets.addEncodedQuery(updateSetKeepQuery(meta.shippedFilter || 'off'))
+    if (meta.builtSince) updateSets.addQuery('sys_created_on', '>=', meta.builtSince)
     updateSets.setLimit(SET_CAP)
     updateSets.query()
     while (updateSets.next()) {

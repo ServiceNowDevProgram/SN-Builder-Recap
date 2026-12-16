@@ -1,5 +1,6 @@
 import { GlideRecord, gs } from '@servicenow/glide'
 import { activeQueueName, QUEUE_NAME, readString, SCOPE, STAGE_EVENT } from './lib/props.ts'
+import { parseShippedFilterMode, resolveShippedFilterLevel } from './lib/shipped.ts'
 import type { PreflightCheck } from './lib/types.ts'
 import { worker } from './worker-client.ts'
 import { taxonomy } from './lib/context.ts'
@@ -142,7 +143,11 @@ function checkRelease(): PreflightCheck {
 
 function checkAdmin(): PreflightCheck {
     if (gs.getUserName() === 'admin') {
-        return { id: 'admin', label: 'Running as admin', status: 'warn', detail: 'You are signed in as admin.', fix: 'Background jobs also save as admin, so some of their saves can end up in your recap. A personal user account gives a cleaner result.' }
+        const filtered = resolveShippedFilterLevel(parseShippedFilterMode(readString('shipped_content_filter')), gs.getUserName()) !== 'off'
+        const filterNote = filtered
+            ? 'The platform, plugins and Store apps install records that say admin wrote them, so for admin the recap leaves out records from plugins and Store apps, and records with no package.'
+            : 'Plugins and Store apps install records that say admin wrote them, and the shipped content filter is off, so they will count as yours.'
+        return { id: 'admin', label: 'Running as admin', status: 'warn', detail: 'You are signed in as admin.', fix: `${filterNote} Background jobs also save as admin. A personal user account gives a cleaner recap from now on, but your past work stays credited to admin.` }
     }
     return { id: 'admin', label: 'Running as admin', status: 'pass', detail: 'You are using a personal account.', fix: '' }
 }

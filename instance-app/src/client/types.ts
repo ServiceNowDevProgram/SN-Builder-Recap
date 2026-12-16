@@ -43,7 +43,8 @@ export interface Results {
     windowEnd: string
     timeZoneName: string
     chunkMode: string
-    scan: { recordDays: number; rowsRead: number; truncated: boolean; activityMinutes: number; ignoredRows: number; buildDays: Counts; placeDays: Counts; hourMinutes: number[]; weekdayMinutes: number[] } | null
+    shippedFilter: 'off' | 'standard' | 'strict'
+    scan: { recordDays: number; rowsRead: number; truncated: boolean; activityMinutes: number; ignoredRows: number; shippedRecords?: number; buildDays: Counts; placeDays: Counts; hourMinutes: number[]; weekdayMinutes: number[] } | null
     codeHabits: { skipped: boolean; scriptsScanned: number; capped: boolean; longestScriptChars: number; businessRuleUpdateCalls: number; logCalls: number; scriptsCreated: number } | null
     lowCode: { flowsCreated: number; flowStepsCreated: number; averageStepsPerFlow: number; subflowCallsPlaced: number; decisionTablesCreated: number; playbooksCreated: number; uiBuilderPagesCreated: number; aiAgentsCreated: number; atfTestsCreated: number; scriptsCreated: number } | null
     updateSets: { created: number; testishNames: number } | null
@@ -89,6 +90,7 @@ export interface RecapRun {
     lastMatchCheckedAt: string
     payload: string
     canShare: boolean
+    minRecordDaysToShare: number
     results: Results | null
     topTracks: TopTrackView[]
 }

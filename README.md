@@ -12,6 +12,16 @@
 </p>
 <p align="center"><sub>Cards rendered from synthetic test data. Every card downloads as a PNG, story (9:16) or square (1:1).</sub></p>
 
+## The short version
+
+- **What:** your 2026 on ServiceNow as a story of cards, sorted into made-up genres. Optional: find the builder who works most like you.
+- **Install:** download `builder_recap_1_0_6.xml` from the [latest release](https://github.com/ServiceNowDevProgram/SN-Builder-Recap/releases/latest), import it in **Retrieved Update Sets**, Preview, Commit. Then open `/x_snc_bldrecap_recap.do`. [Step by step](#install).
+- **Where:** a dev instance or PDI, not production. Adds **1 custom table**.
+- **Run it as the account you build with.** On a PDI that is usually `admin`, and that's fine: records that came with the platform, plugins and Store apps are left out, so ServiceNow's work doesn't count as yours.
+- **It covers 2026 only,** whenever you run it, and only what this instance remembers. If you built elsewhere, run it there.
+- **Privacy:** the analysis runs on your instance. Nothing leaves unless you press share, and then only proportions you can read first. No names, no instance, no record names.
+- **Uninstall:** [one section](#uninstall).
+
 ## What is this?
 
 Builder Recap looks at which records you touched on your instance this year, files them into genres (Business Rule Metal, Flow-fi, UI Builder Techno, AI Agent Hyperpop...), and tells your story as a guided, auto-playing set of cards, starring a small robot who has opinions about your weekends.
@@ -51,12 +61,14 @@ The instance app, the Worker, the contract and the tests are built. The release 
 
 Builder Recap is a scoped app. Install it on a **development instance**, not production.
 
-1. Download `builder_recap_1_0_5.xml` from the [latest release](https://github.com/ServiceNowDevProgram/SN-Builder-Recap/releases/latest). It is a normal update set file. No SDK needed.
+1. Download `builder_recap_1_0_6.xml` from the [latest release](https://github.com/ServiceNowDevProgram/SN-Builder-Recap/releases/latest). It is a normal update set file. No SDK needed.
 2. Import it. The file is about 6.5 MB, so the upload and the preview can take a few minutes. That is normal. In the navigator type **Retrieved Update Sets** (under System Update Sets), open it, and click **Import Update Set from XML** (a link at the top of the list). Choose the file, click **Upload**.
-3. You land on the list again. Open **Builder Recap 1.0.5**, which has the state "Loaded". Click **Preview Update Set** and wait for it to finish. It should report no problems. If it lists any, do not commit; open an issue with the text.
+3. You land on the list again. Open **Builder Recap 1.0.6**, which has the state "Loaded". Click **Preview Update Set** and wait for it to finish. It should report no problems. If it lists any, do not commit; open an issue with the text.
 4. Click **Commit Update Set**. Wait for it to finish. It should end with no errors.
 5. Reload the browser tab so the navigator picks up the new menu.
 6. Open `/x_snc_bldrecap_recap.do` (or find "Builder Recap" in the application navigator). A short preflight check tells you if anything is missing, then you press start.
+
+**The year is pinned.** This release analyzes 2026 and stops at the end of 2026, whenever you run it. To pick another year, set `x_snc_bldrecap.analysis_year`; empty means the current year, or the previous one during January.
 
 You need the `x_snc_bldrecap.user` role (admins have it automatically). Matching and sharing are optional and need outbound HTTPS from the instance. The recap itself works without it.
 
@@ -114,6 +126,10 @@ Add a Cloudflare WAF rate limiting rule on `POST /v1/submissions`. The Worker ca
 
 Credit comes from the records themselves: the last updater (`sys_updated_by`) and creator (`sys_created_by`) on `sys_metadata`, classified by `sys_class_name`. It never comes from an update set's creator or committer. A scoped app cannot read `sys_update_version` (V5), which is why `sys_metadata` is the source.
 
+Shipped content is left out for `admin`. Plugins and Store apps install records that keep the author they were built with, and on a PDI that is mostly `admin`, with timestamps spread across the year. On one PDI, 96% of the records `admin` "updated" in 2026 came from plugins and Store apps. So when you run as `admin`, records whose package is a plugin or Store app, whose scope is a Store app, or that have no package at all are left out, and so is anything dated before the instance was set up (its oldest `sys_upgrade_history` entry; no cutoff if that cannot be read). This applies to the scan, the low-code counts and the code habits. The summary slide says how many. Your own edits to out-of-box records go too, and so do child records such as flow inputs, though the flows themselves still count. The property `x_snc_bldrecap.shipped_content_filter` sets this: `admin` (default), `always` (plugin and Store app records for everyone; empty packages still only for `admin`) or `off`. On a PDI where nothing was built, 4 of 17,514 records survive the filter, all side effects of installing Builder Recap.
+
+Builder Recap's own records never count, for anyone: installing an update set credits the installer, and installing is not building.
+
 Consequence, stated plainly: this is **what this instance remembers about your year**. Work done on other instances, or records since deleted, is not here.
 
 ### Record-days, activity minutes, raw saves
@@ -153,6 +169,7 @@ Every person points at their closest match. Those links form clusters, and every
 | `x_snc_bldrecap_run` (the one custom table) | read and write | your run, results, payload, twin code, token |
 | `sys_metadata` | read | records you last updated or created, by class and date |
 | `sys_scope` | read | place families from scope prefixes |
+| `sys_upgrade_history` | read, one row | only when running as `admin`: when the instance was set up, so older records are not counted as yours |
 | `sys_update_set` | read | update set naming stat |
 | `sys_script`, `sys_script_include`, `sys_script_client`, `sysauto_script`, `sys_ui_action` | read | code habits (length, `update()` calls, `gs.log` calls), capped |
 | `sysevent_queue`, `sysevent_register` | none at run time | the app registers its own event and fires only that; SDK installs also get their own queue |
@@ -175,7 +192,7 @@ Only if you press the share button, and only the JSON you were shown. It is coll
 ```json
 {
   "schemaVersion": 1,                  // payload format
-  "appVersion": "1.0.5",               // app version
+  "appVersion": "1.0.6",               // app version
   "year": 2026,                        // analysis year
   "build": { "br_metal": 0.31, ... },  // share of record-days per genre
   "place": { "global_citizen": 0.7, "custom_builder": 0.3 },  // share per place
@@ -216,7 +233,7 @@ A second table, `rate_limit`, holds a twin code, an hour and a count.
 ## Known limits
 
 - **"What this instance remembers":** only this instance's metadata. Deleted records and other instances are invisible.
-- **`admin` noise:** on a PDI you are usually `admin`, and background jobs also save as `admin`. A personal user account gives a cleaner result. Preflight warns.
+- **`admin` noise:** on a PDI you are usually `admin`. Shipped records are left out for `admin` (see Methodology), but edits you made to out-of-box records go with them, and background jobs also save as `admin`. A PDI where nothing was built can still show a handful of leftover records, too few to share. A personal user account gives a cleaner recap from then on; work already credited to `admin` stays there. Preflight warns.
 - **Matching yourself across instances:** running on two instances and sharing both creates two entries. They may match each other.
 - **SDK deploy inflation:** each `now-sdk install` touches every file of the app, which counts as record-days. Using record-days instead of saves keeps this modest, not zero.
 - **Platform differences:** optional plugins differ per instance, so some genres will simply be empty elsewhere.

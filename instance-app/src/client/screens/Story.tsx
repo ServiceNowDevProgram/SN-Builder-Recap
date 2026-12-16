@@ -32,8 +32,12 @@ export function buildSlides(run: RecapRun, constellation: Constellation | null, 
         if (!slide.card || has(slide.card)) slides.push(slide)
     }
     const topTrack = run.topTracks[0]
+    const shippedRecords = (run.results && run.results.scan && run.results.scan.shippedRecords) || 0
+    const shippedNote = shippedRecords > 0
+        ? <p className="muted">Left out: {shippedRecords.toLocaleString()} records that came with the platform, plugins or Store apps. They carry your user name, but someone else built them. <button type="button" className="link" onClick={() => handlers.onNavigate('how')}>Why?</button></p>
+        : null
     add({ id: 'intro', label: 'Intro', card: 'intro' })
-    add({ id: 'summary', label: 'Your year', card: 'summary' })
+    add({ id: 'summary', label: 'Your year', card: 'summary', extra: shippedNote })
     add({ id: 'genre', label: 'Top genre', card: 'genre' })
     add({ id: 'eras', label: 'Eras', card: 'eras' })
     add({ id: 'place', label: 'Home turf', card: 'place' })

@@ -49,6 +49,20 @@ export function SharePanel({ run, onState, onNavigate, onShared, onSkip }: { run
             setError((failure as Error).message)
         }
     }
+    if (!run.shareOptIn && !run.canShare) {
+        // Nothing to opt into, so none of the opt-in explanation applies. Say why, and move on.
+        const recordDays = (run.results && run.results.scan && run.results.scan.recordDays) || 0
+        return (
+            <div className="share-step">
+                <RobotArt pose="sleep" label="The Builder Recap robot, resting" />
+                <h2>Not enough here to find your match</h2>
+                <p role="status">Matching needs at least <strong>{run.minRecordDaysToShare} record-days</strong>, so your match means something. Your {run.year} on this instance has <strong>{recordDays}</strong>. If you did most of your building elsewhere, run Builder Recap there: on the instance where you were busiest, or with the account you actually build with.</p>
+                <div className="row">
+                    <button className="btn" onClick={onSkip}>Continue</button>
+                </div>
+            </div>
+        )
+    }
     return (
         <div className="share-step">
             <RobotArt pose={run.shareOptIn ? 'celebrate' : 'shield'} label="The Builder Recap robot" />
@@ -73,9 +87,8 @@ export function SharePanel({ run, onState, onNavigate, onShared, onSkip }: { run
                 <input type="checkbox" checked={run.showCode} onChange={(event) => void toggle(event.target.checked)} />
                 <span>Show my code in other people's constellations. Codes are not linked to you unless you post yours. If you turn this off you still appear, as an unlabeled dot.</span>
             </label>
-            {!run.canShare && !run.shareOptIn && <p role="alert">There is not enough activity to share yet, or the run is not finished.</p>}
             <div className="row">
-                <button className="btn" disabled={busy || (!run.canShare && !run.shareOptIn)} onClick={() => void send()}>{run.shareOptIn ? 'Send an update' : 'Share and find my match'}</button>
+                <button className="btn" disabled={busy} onClick={() => void send()}>{run.shareOptIn ? 'Send an update' : 'Share and find my match'}</button>
                 {run.shareOptIn
                     ? <button className="btn danger" onClick={() => void stop()}>Stop sharing</button>
                     : <button className="btn ghost" onClick={onSkip}>Not now</button>}
@@ -125,7 +138,7 @@ export function MatchDetails({ run, onState }: { run: RecapRun; onState: (state:
                     <p>Closest match: <strong>{closest.twinCode || 'a builder who prefers to stay unnamed'}</strong>, {closest.similarityPercent}% alike, mostly {genreInfo(closest.topBuildGenre).label}.</p>
                     {match.closestMatchChanged && <p className="tag">New closest match since last time.</p>}
                     {!match.twinsies && <p className="muted">{twinsiesWhy(match, closest.similarityPercent)}</p>}
-                    <p className="muted">{match.genreTribeCount} others share your top genre. To find your match, search for their code in the Community thread.</p>
+                    <p className="muted">{match.genreTribeCount} others share your top genre.</p>
                 </>
             ) : (
                 <p>No one else is in the pool yet. You are early. {match.genreTribeCount} other builder{match.genreTribeCount === 1 ? '' : 's'} share your top genre.</p>

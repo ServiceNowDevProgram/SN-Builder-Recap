@@ -29,6 +29,7 @@ export function emptyScan(): ScanResults {
         truncated: false,
         recordDays: 0,
         ignoredRows: 0,
+        shippedRecords: 0,
         buildDays: {},
         placeDays: {},
         monthGenreDays: Array.from({ length: 12 }, () => ({})),
