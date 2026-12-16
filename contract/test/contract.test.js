@@ -152,8 +152,10 @@ test('place rules run top to bottom, first match wins', () => {
 });
 
 test('activity buckets', () => {
-  assert.equal(classifier.activityBucketFor(19), null);
-  assert.equal(classifier.activityBucketFor(20), '20-99');
+  assert.equal(classifier.activityBucketFor(9), null);
+  assert.equal(classifier.activityBucketFor(10), '10-99');
+  assert.equal(classifier.activityBucketFor(19), '10-99');
+  assert.equal(classifier.activityBucketFor(99), '10-99');
   assert.equal(classifier.activityBucketFor(100), '100-499');
   assert.equal(classifier.activityBucketFor(1999), '500-1999');
   assert.equal(classifier.activityBucketFor(2000), '2000+');

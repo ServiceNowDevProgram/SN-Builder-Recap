@@ -54,7 +54,7 @@ export function buildPayload(input: PayloadInput, taxonomy: TaxonomyShape, schem
     const summary: { [key: string]: string } = {
         topBuildGenre: assembled.topGenre,
         topPlace: assembled.topPlace,
-        activityBucket: assembled.activityBucket || '20-99'
+        activityBucket: assembled.activityBucket || '10-99'
     }
     if (assembled.secondGenre) summary.secondBuildGenre = assembled.secondGenre
     const payload = {

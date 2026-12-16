@@ -54,7 +54,7 @@ ScheduledScript({
 
 Property({ $id: Now.ID['prop-year'], name: 'x_snc_bldrecap.analysis_year', type: 'string', value: '2026', description: 'Analysis year. The release pins it, so the recap stops at the end of that year whenever it runs. Empty means the current year, or the previous year during January.' })
 Property({ $id: Now.ID['prop-retention'], name: 'x_snc_bldrecap.results_retention_days', type: 'integer', value: 30, description: 'Days after completion before local results and the payload are purged.' })
-Property({ $id: Now.ID['prop-min-share'], name: 'x_snc_bldrecap.min_saves_to_share', type: 'integer', value: 20, description: 'Minimum record-days of activity before sharing is offered.' })
+Property({ $id: Now.ID['prop-min-share'], name: 'x_snc_bldrecap.min_saves_to_share', type: 'integer', value: 10, description: 'Minimum record-days of activity before sharing is offered.' })
 Property({ $id: Now.ID['prop-min-era'], name: 'x_snc_bldrecap.min_saves_per_era', type: 'integer', value: 10, description: 'Minimum record-days for a month to count as an era.' })
 Property({ $id: Now.ID['prop-max-scripts'], name: 'x_snc_bldrecap.max_script_records_scanned', type: 'integer', value: 2000, description: 'Cap for the code habits scan.' })
 Property({ $id: Now.ID['prop-max-rows'], name: 'x_snc_bldrecap.max_scan_rows', type: 'integer', value: 50000, description: 'Cap on rows read by the scan stage per run.' })

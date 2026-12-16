@@ -28,7 +28,7 @@ body:
     attributes:
       label: Builder Recap version
       description: Shown in the app footer, or the release you installed.
-      placeholder: "1.0.5"
+      placeholder: "1.1.0"
     validations:
       required: true
   - type: input

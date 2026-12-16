@@ -69,6 +69,11 @@ describe('payload validation', () => {
     expect(result.status).toBe(400);
   });
 
+  it.each(['10-99', '20-99'])('accepts the %s activity bucket, the old and the new lowest one', async (activityBucket) => {
+    const result = await post(payload({ summary: { topBuildGenre: 'br_metal', secondBuildGenre: 'flow_fi', topPlace: 'global_citizen', activityBucket } }));
+    expect(result.status).toBe(201);
+  });
+
   it('rejects an unsupported schemaVersion with unsupported_schema', async () => {
     const result = await post(payload({ schemaVersion: 99 }));
     expect(result.status).toBe(400);

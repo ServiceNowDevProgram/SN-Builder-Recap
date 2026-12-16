@@ -16,13 +16,13 @@ export function activeQueueName(): string | undefined {
     queue.query()
     return queue.next() ? QUEUE_NAME : undefined
 }
-export const APP_VERSION = '1.0.6'
+export const APP_VERSION = '1.1.0'
 
 const DEFAULTS: { [name: string]: string } = {
     endpoint_url: '',
     analysis_year: '',
     results_retention_days: '30',
-    min_saves_to_share: '20',
+    min_saves_to_share: '10',
     min_saves_per_era: '10',
     max_script_records_scanned: '2000',
     max_scan_rows: '50000',

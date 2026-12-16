@@ -17,7 +17,7 @@
 | `x_snc_bldrecap.endpoint_url` | Worker URL | Matching service base URL |
 | `x_snc_bldrecap.analysis_year` | `2026` | Analysis year, pinned per release so a recap run any time in 2027 still covers exactly 2026. Empty means the contract default (previous year during January, current year otherwise) |
 | `x_snc_bldrecap.results_retention_days` | 30 | Days after `completed_at` before local results and payload are purged |
-| `x_snc_bldrecap.min_saves_to_share` | 20 | Minimum activity before sharing |
+| `x_snc_bldrecap.min_saves_to_share` | 10 | Minimum activity before sharing |
 | `x_snc_bldrecap.min_saves_per_era` | 10 | Minimum saves for a month to count as an era |
 | `x_snc_bldrecap.max_script_records_scanned` | 2000 | Cap for code habit scans |
 | `x_snc_bldrecap.max_scan_rows` | 50000 | Cap on version rows read by the `scan` stage per run |

@@ -86,7 +86,7 @@ The vector is made of four blocks. Every block contains proportions that sum to 
 - **Similarity:** cosine similarity between two concatenated vectors. Every value is non-negative, so the result is in `[0, 1]`.
 - **Displayed value:** `similarityPercent = round(cosine * 100)`.
 - **Ownership:** weights live in `contract/taxonomy.json` under `vectorWeights`. The Worker computes the vector from the payload; the instance never sends a pre-weighted vector.
-- **Minimum activity:** a user needs at least `x_snc_bldrecap.min_saves_to_share` record-days (default 20) to share. Below that, the UI explains that there isn't enough signal yet.
+- **Minimum activity:** a user needs at least `x_snc_bldrecap.min_saves_to_share` record-days (default 10) to share. Below that, the UI explains that there isn't enough signal yet.
 
 ## 6. Payload (`contract/payload.schema.json`)
 
@@ -114,7 +114,7 @@ Rules:
 - **Structure:** `additionalProperties: false` at every level.
 - **Keys:** must be ids from `taxonomy.json`. Omitted genre or family keys count as 0.
 - **Values:** every proportion block sums to 1, with a tolerance of ±0.01.
-- **`activityBucket`:** record-days, one of `20-99`, `100-499`, `500-1999` or `2000+`. Exact counts are never sent.
+- **`activityBucket`:** record-days, one of `10-99`, `100-499`, `500-1999` or `2000+`. Exact counts are never sent. The Worker also accepts `20-99`, which 1.0.x versions of the app sent.
 - **`visibility.showCodeInConstellations`:** a boolean. The UI defaults it to true, so it's an opt-out. When false, this person's code is never returned to anyone else in a constellation. They still appear as an unlabeled node.
 - **Strings:** the only free strings allowed are `appVersion`, which must be semver, and the enum ids. No other strings exist in the payload.
 

@@ -125,3 +125,11 @@ Apps cannot create records in `sysevent_queue` at runtime (create access is off 
 - **Finding:** a builder whose closest match is already locked into a Twinsies with someone else can never pair with them, because locks are permanent. In a pool of near-identical profiles this is common, and people saw "100% alike" with no Twinsies and a vague reason.
 - **Decision:** the Twinsies rule stays as it is. The match object gains `closestMatch.pairedElsewhere`, and the app says plainly that the closest match is already paired and what would still give a Twinsies. The other no-Twinsies case (the closest match points at someone else) keeps its own explanation.
 - **Considered and declined:** pairing among unpaired people only. The maintainer chose to keep the locked rule.
+
+## Sharing minimum lowered from 20 to 10 record-days (version 1.1.0)
+
+- **Decision:** `x_snc_bldrecap.min_saves_to_share` defaults to 10 instead of 20. The story is unaffected, since it always builds. The minimum only gates the payload, so sharing and matching.
+- **Why:** on one shared developer instance with 124 user ids active in 2026, 35 reached 20 and 48 reached 10, so the old default shut out about a third of the people who could have shared. The median was 4, and a vector built from fewer than about 5 record-days is nearly one genre, which would produce confident but meaningless matches. 10 matches the per-era minimum. Counts were rows per user, an upper bound on record-days, from a single instance.
+- **Considered and declined:** 5 (close to the median, too noisy to match on) and ungated sharing.
+- **Tuning:** the property is still editable per instance, so a deployment can go back to 20 without a rebuild.
+- **Bucket follows the minimum:** the lowest `activityBucket` is now `10-99`, not `20-99`, so the label is true for anyone who can share. Without it, a user with 12 record-days would have been labelled `20-99`. The payload schema keeps `20-99` in its enum so 1.0.x installs can still share. This changes the contract, so the Worker has to be redeployed with it before 1.1.0 users in the new bucket can share.
