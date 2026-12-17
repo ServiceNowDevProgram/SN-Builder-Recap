@@ -133,3 +133,11 @@ Apps cannot create records in `sysevent_queue` at runtime (create access is off 
 - **Considered and declined:** 5 (close to the median, too noisy to match on) and ungated sharing.
 - **Tuning:** the property is still editable per instance, so a deployment can go back to 20 without a rebuild.
 - **Bucket follows the minimum:** the lowest `activityBucket` is now `10-99`, not `20-99`, so the label is true for anyone who can share. Without it, a user with 12 record-days would have been labelled `20-99`. The payload schema keeps `20-99` in its enum so 1.0.x installs can still share. This changes the contract, so the Worker has to be redeployed with it before 1.1.0 users in the new bucket can share.
+
+## Flow step counts, card footer and low-code copy (version 1.1.1)
+
+- **Bug:** flow steps and subflow calls were counted from the `sys_metadata` class aggregate, but the step tables extend `sys_hub_flow_component`, not `sys_metadata`, so those counts were always 0 and the Low-code card printed "0 steps per flow".
+- **Decision:** the low-code stage now counts the step tables directly (current and legacy names), one bounded GlideAggregate per month chunk and table, with the same creator, date and shipped-content filters. A table that does not exist on a release is skipped.
+- **Card footer:** the dot pattern moved to sit above the footer and fade away from it, a soft dark pool sits behind the footer, and the footer text is near-white. The footer reads "RECORD-DAYS" and "EACH RECORD COUNTED ONCE PER DAY".
+- **Low-code copy:** zeros stay, because they are usually true. The wording of the zero lines rotates between a few variants. The steps line is left out when the average is 0 with flows present, since that would mean the count missed them.
+- **Verified on the verification instance:** the step tables hold thousands of 2026 rows with the creator filled in, while `sys_metadata` holds none of those classes. Run in the app scope, the per-month step count for the busiest creator matched the direct count. Ungrouped `addAggregate('COUNT', 'sys_id')` returned 1 instead of the real count there, so the step counts use plain `addAggregate('COUNT')`. The same ungrouped pattern exists in `countUpdated` in the scan stage (the left-out count); it is not changed in this version.

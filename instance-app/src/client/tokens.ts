@@ -11,7 +11,8 @@ export const palette = {
     lilac: '#DCD2FF', // PLACEHOLDER pale lilac
     lime: '#A6F23C', // PLACEHOLDER lime accent
     text: '#F2F2F7', // PLACEHOLDER
-    muted: '#9A9AAE' // PLACEHOLDER
+    muted: '#9A9AAE', // PLACEHOLDER
+    footerText: '#DAD7EC' // PLACEHOLDER, near-white so the small footer lines stay readable
 }
 
 export const fonts = {

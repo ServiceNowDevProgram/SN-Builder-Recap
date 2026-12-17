@@ -123,7 +123,8 @@ function background(ctx: Ctx, width: number, height: number, accent: string, see
             if (radius < 0.8) continue
             ctx.fillStyle = withAlpha(palette.lilac, 0.22)
             ctx.beginPath()
-            ctx.arc(60 + gx * step, height - 130 - gy * step, radius, 0, Math.PI * 2)
+            // Densest at the top of the patch and fading downwards, so the dots never sit behind the footer text.
+            ctx.arc(60 + gx * step, height - 530 + gy * step, radius, 0, Math.PI * 2)
             ctx.fill()
         }
     }
@@ -156,8 +157,40 @@ function barcode(ctx: Ctx, value: string, x: number, y: number, width: number, h
     }
 }
 
+// The low-code card copy. Zeros stay on the card because they are usually true and funny, but the wording
+// rotates (by a stable pick from the numbers) so two zero-heavy cards do not read the same.
+function lowCodeLines(low: { flowsCreated: number, scriptsCreated: number, averageStepsPerFlow: number, subflowCallsPlaced: number, decisionTablesCreated: number, uiBuilderPagesCreated: number, aiAgentsCreated: number }): { text: string, color?: string }[] {
+    const pick = (options: string[]) => options[(low.flowsCreated + low.scriptsCreated + low.uiBuilderPagesCreated) % options.length]
+    const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+    const lines: { text: string, color?: string }[] = [{ text: `Built alongside ${plural(low.scriptsCreated, 'script', 'scripts')}.` }]
+    // Only printed when it is a real number: flows with no steps at all would mean the count missed them.
+    if (low.flowsCreated > 0 && low.averageStepsPerFlow > 0) lines.push({ text: `${low.averageStepsPerFlow} steps per flow on average.` })
+    if (low.subflowCallsPlaced === 0 && low.decisionTablesCreated === 0) {
+        lines.push({ text: pick(['No subflows, no decision tables.', 'Subflows: none. Decision tables: none.', 'Decision tables and subflows stayed in the drawer.']) })
+    } else {
+        lines.push({ text: `Subflow calls ${low.subflowCallsPlaced}, decision tables ${low.decisionTablesCreated}` })
+    }
+    if (low.uiBuilderPagesCreated === 0 && low.aiAgentsCreated === 0) {
+        lines.push({ text: pick(['No UI Builder pages, no AI agents.', 'UI Builder pages and AI agents: not this year.', 'No pages, no agents. Quiet on that front.']), color: palette.lilac })
+    } else {
+        lines.push({ text: `${plural(low.uiBuilderPagesCreated, 'UI Builder page', 'UI Builder pages')}, ${plural(low.aiAgentsCreated, 'AI agent', 'AI agents')}`, color: palette.lilac })
+    }
+    return lines
+}
+
+// "500-1999" becomes "500-1,999" for the footer.
+function bucketLabel(bucket: string): string {
+    return bucket.replace(/\d+/g, (digits) => Number(digits).toLocaleString('en-US'))
+}
+
 function chrome(ctx: Ctx, input: CardInput, width: number, height: number, accent: string) {
     const pad = 84
+    // A soft dark pool behind the footer keeps its small text readable on every background variant.
+    const scrim = ctx.createRadialGradient(pad, height - 110, 0, pad, height - 110, 460)
+    scrim.addColorStop(0, 'rgba(0,0,0,0.78)')
+    scrim.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = scrim
+    ctx.fillRect(0, height - 580, width, 580)
     brackets(ctx, width, height, accent)
     text(ctx, `// BUILDER RECAP ${input.year}`, pad, 112, `400 ${type.micro}px ${fonts.mono}`, accent)
     text(ctx, `[ ${input.type.toUpperCase()} ]`, width - pad, 112, `400 ${type.micro}px ${fonts.mono}`, palette.muted, 'right')
@@ -165,10 +198,10 @@ function chrome(ctx: Ctx, input: CardInput, width: number, height: number, accen
     const link = input.shareUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '')
     const shift = link ? 36 : 0
     if (input.activityBucket) {
-        text(ctx, `${input.year} // ${input.activityBucket} RECORDS`, pad, height - 132 - shift, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
-        text(ctx, 'COUNTED PER DAY', pad, height - 96 - shift, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
+        text(ctx, `${input.year} // ${bucketLabel(input.activityBucket)} RECORD-DAYS`, pad, height - 132 - shift, `400 ${type.micro}px ${fonts.mono}`, palette.footerText)
+        text(ctx, 'EACH RECORD COUNTED ONCE PER DAY', pad, height - 96 - shift, `400 ${type.micro}px ${fonts.mono}`, palette.footerText)
     } else {
-        text(ctx, `${input.year}`, pad, height - 96 - shift, `400 ${type.micro}px ${fonts.mono}`, palette.muted)
+        text(ctx, `${input.year}`, pad, height - 96 - shift, `400 ${type.micro}px ${fonts.mono}`, palette.footerText)
     }
     if (link) text(ctx, link, pad, height - 96, `700 ${type.micro}px ${fonts.mono}`, accent)
     if (input.twinCode) {
@@ -341,7 +374,7 @@ function content(input: CardInput): Content | null {
         case 'lowcode': {
             const low = results && results.lowCode
             if (!low) return null
-            return { kicker: 'LOW-CODE', headline: { value: `${low.flowsCreated} FLOWS`, color: palette.acid }, lines: [{ text: `vs ${low.scriptsCreated} scripts. ${low.averageStepsPerFlow} steps per flow.` }, { text: `Subflow calls ${low.subflowCallsPlaced}, decision tables ${low.decisionTablesCreated}` }, { text: `UI Builder pages ${low.uiBuilderPagesCreated}, AI agents ${low.aiAgentsCreated}`, color: palette.lilac }], poses: ['hats', 'puzzle', 'wave'], subdued: low.flowsCreated === 0 }
+            return { kicker: 'LOW-CODE', headline: { value: `${low.flowsCreated} ${low.flowsCreated === 1 ? 'FLOW' : 'FLOWS'}`, color: palette.acid }, lines: lowCodeLines(low), poses: ['hats', 'puzzle', 'wave'], subdued: low.flowsCreated === 0 }
         }
         case 'tests': {
             const low = results && results.lowCode
