@@ -1,4 +1,5 @@
 import { GlideAggregate } from '@servicenow/glide'
+import { addPlainCount, readPlainCount } from '../lib/plain-count.ts'
 import { keepQuery } from '../lib/shipped.ts'
 import type { RunResults, StageOutcome } from '../lib/types.ts'
 import { SCRIPT_TABLES } from './code-habits.ts'
@@ -35,15 +36,14 @@ export function runLowCode(results: RunResults): StageOutcome {
         try {
             meta.chunks.forEach((chunk) => {
                 const stepAggregate = new GlideAggregate(tableName)
-                // Plain COUNT: COUNT on sys_id without a groupBy returned 1 on the verification instance.
-                stepAggregate.addAggregate('COUNT')
+                addPlainCount(stepAggregate)
                 stepAggregate.addQuery('sys_created_by', '=', meta.userName)
                 stepAggregate.addQuery('sys_created_on', '>=', chunk[0])
                 stepAggregate.addQuery('sys_created_on', '<', chunk[1])
                 stepAggregate.addEncodedQuery(keepQuery(meta.shippedFilter || 'off'))
                 if (meta.builtSince) stepAggregate.addQuery('sys_created_on', '>=', meta.builtSince)
                 stepAggregate.query()
-                if (stepAggregate.next()) tableTotal += parseInt(stepAggregate.getAggregate('COUNT'), 10) || 0
+                if (stepAggregate.next()) tableTotal += readPlainCount(stepAggregate)
             })
         } catch (tableError) {
             return 0

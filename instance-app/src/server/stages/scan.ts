@@ -3,6 +3,7 @@ import { classifier, GENRE_ORDER, genreLabel } from '../lib/context.ts'
 import { applyRows, rankKeys } from '../lib/analysis.ts'
 import type { ScanRow } from '../lib/analysis.ts'
 import { readInt } from '../lib/props.ts'
+import { addPlainCount, readPlainCount } from '../lib/plain-count.ts'
 import { keepQuery, leftOutQuery } from '../lib/shipped.ts'
 import type { ShippedFilterLevel } from '../lib/shipped.ts'
 import type { RunResults, StageOutcome } from '../lib/types.ts'
@@ -60,13 +61,13 @@ function readChunk(userName: string, chunk: string[], kind: 'created' | 'updated
 
 function countUpdated(userName: string, chunk: string[], encodedQuery: string, before: string): number {
     const counter = new GlideAggregate('sys_metadata')
-    counter.addAggregate('COUNT', 'sys_id')
+    addPlainCount(counter)
     counter.addQuery('sys_updated_by', '=', userName)
     counter.addQuery('sys_updated_on', '>=', chunk[0])
     counter.addQuery('sys_updated_on', '<', before && before < chunk[1] ? before : chunk[1])
     counter.addEncodedQuery(encodedQuery)
     counter.query()
-    return counter.next() ? parseInt(counter.getAggregate('COUNT', 'sys_id'), 10) || 0 : 0
+    return counter.next() ? readPlainCount(counter) : 0
 }
 
 // Counts the records in this chunk that the filter left out, by last update, so each record counts once:

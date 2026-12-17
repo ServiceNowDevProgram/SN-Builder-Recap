@@ -381,6 +381,10 @@ declare global {
                         table: 'sys_module'
                         id: '80df06d692f0445bb6af68ca781a3ea5'
                     }
+                    'src_server_lib_plain-count_ts': {
+                        table: 'sys_module'
+                        id: '8bdb3b3f8c024c21abf97f212eb8aa27'
+                    }
                     src_server_lib_props_ts: {
                         table: 'sys_module'
                         id: '07cb93de18c94f3ebbc1775eb9faf94f'
